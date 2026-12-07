@@ -1,62 +1,39 @@
-import { CommonModule } from '@angular/common';
-import { Component, computed, ElementRef, OnInit, signal } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CommonModule, CurrencyPipe } from '@angular/common';
+import { Component, computed, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { IonContent, IonIcon, IonButton, IonItem, IonLabel, IonAvatar, IonButtons, IonToolbar, IonHeader, IonFabButton, IonBackButton, IonAccordion, IonAccordionGroup, InfiniteScrollCustomEvent, IonCardContent, IonSkeletonText, IonThumbnail, IonSpinner, AlertController } from "@ionic/angular/standalone";
+import { IonContent, IonIcon, IonButtons, IonToolbar, IonHeader, IonFabButton, IonBackButton, IonSkeletonText, IonSpinner, AlertController, NavController, ToastController } from "@ionic/angular/standalone";
 import { addIcons } from 'ionicons';
-import { heart, heartOutline, timeOutline, restaurantOutline, chatbubbleOutline, star, starOutline } from 'ionicons/icons';
-import { take, timeout, TimeoutError } from 'rxjs';
-import { Recipe } from 'src/app/core/services/recipes/recipe';
-import { addTofavList, removeFromfavList, usefavList } from 'src/app/core/stores/favoriteRecipes.store';
-import { StarRatingComponent } from "src/app/shared/components/star-rating/star-rating.component";
-import { TimeAgoPipe } from 'src/app/core/pipes/time-ago-pipe';
-import { ErrorMessagesComponent } from 'src/app/shared/components/error-messages/error-messages.component';
-import { allRecipes } from 'src/app/core/stores/recipes.store';
+import { heart, heartOutline, timeOutline, pricetagOutline, flameOutline, warningOutline } from 'ionicons/icons';
+import { take, timeout } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Recipe } from 'src/app/core/services/recipes/recipe';
+import { usefavList } from 'src/app/core/stores/favoriteRecipes.store';
+import { orderingAvailable } from 'src/app/core/stores/business.store';
+import { MAX_QUANTITY, addToCart } from 'src/app/core/stores/cart.store';
 
 @Component({
   selector: 'app-recipe-detail',
   templateUrl: './recipe-detail.component.html',
   styleUrls: ['./recipe-detail.component.scss'],
   standalone: true,
-  imports: [IonSkeletonText, IonSpinner, IonThumbnail, ErrorMessagesComponent, TimeAgoPipe, ReactiveFormsModule, FormsModule, IonCardContent, IonAccordion, IonAccordionGroup, IonBackButton, IonHeader, IonToolbar, IonButtons, IonAvatar, IonLabel, IonItem, IonButton, IonIcon, CommonModule, IonContent, IonFabButton, StarRatingComponent]
+  imports: [IonSkeletonText, IonSpinner, IonBackButton, IonHeader, IonToolbar, IonButtons, IonIcon, CommonModule, CurrencyPipe, IonContent, IonFabButton]
 })
 export class RecipeDetailComponent  implements OnInit {
   recipeId!: number;
   recipe: any = {};
-  selectedRating = signal<number>(0);
   ingredientsList: string[] = [];
-  instructionsList: string[] = [];
-  comments = signal<any[]>([]);
-  commentForm: FormGroup;
-  loading = signal(false);
   loadingRecipe = signal(true);
 
   favs = usefavList();
   isInFavList = computed(() => this.favs().includes(this.recipeId));
 
-  icons: Record<string, string> = {
-    'femenino': 'assets/img/avatarF.png',
-    'masculino': 'assets/img/avatarM.png',
-    '39 tipos de gays': 'assets/img/avatarG.png'
-  }
+  // Pedido: solo si el negocio lo tiene activo y el platillo está disponible
+  qty = signal(1);
+  canOrder = orderingAvailable;
+  readonly MAX_QUANTITY = MAX_QUANTITY;
 
-  //CALCULAR SCORE TOTAL DE LA RECETA
-  averageScore = computed(() => {
-    const list = this.comments();
-    if (!list.length) return 0;
-    const total = list.reduce((acc, comment) => acc + comment.score, 0);
-    return parseFloat((total / list.length).toFixed(1));
-  });
-
-  constructor(private alertController: AlertController, private fb: FormBuilder, private recipeService: Recipe, private el: ElementRef, private route: ActivatedRoute, private router: Router) { 
-    addIcons({ heart, heartOutline, timeOutline, restaurantOutline, chatbubbleOutline, star, starOutline });
-
-    this.commentForm = this.fb.group({
-      recipe_id: [''],
-      info: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(500)]],
-      score: ['', [Validators.required, Validators.min(1), Validators.max(5)]],
-    });
+  constructor(private alertController: AlertController, private recipeService: Recipe, private route: ActivatedRoute, private router: Router, private navCtrl: NavController, private toastCtrl: ToastController) {
+    addIcons({ heart, heartOutline, timeOutline, pricetagOutline, flameOutline, warningOutline });
   }
 
   ngOnInit() {
@@ -65,50 +42,53 @@ export class RecipeDetailComponent  implements OnInit {
     this.getRecipe();
   }
 
-  getControl(name: string): AbstractControl {
-    return this.commentForm.controls[name];
+  // Color de la etiqueta de dieta según su nombre
+  tagClass(tag: string): string {
+    const key = (tag ?? '').toLowerCase();
+    if (key.includes('vegan') || key.includes('vegetar')) return 'tag-green';
+    if (key.includes('gluten') || key.includes('lact')) return 'tag-blue';
+    if (key.includes('picante')) return 'tag-red';
+    return 'tag-neutral';
+  }
+
+  changeQty(delta: number) {
+    this.qty.update(q => Math.min(Math.max(q + delta, 1), MAX_QUANTITY));
+  }
+
+  async addToOrder() {
+    addToCart({ id: this.recipe.id, title: this.recipe.title, price: this.recipe.price }, this.qty());
+
+    const added = this.qty();
+    this.qty.set(1);
+
+    const toast = await this.toastCtrl.create({
+      message: `${added} × ${this.recipe.title} agregado a tu pedido`,
+      duration: 1800,
+      position: 'top',
+      mode: 'ios'
+    });
+    await toast.present();
+  }
+
+  openRecipe(id: number) {
+    this.navCtrl.navigateForward(['/recipe-detail/', id]);
   }
 
   toggleFav() {
-    if (this.isInFavList()) {
-      removeFromfavList(this.recipeId);
-    } else {
-      addTofavList(this.recipeId);
+    // Sin sesión no se pueden guardar favoritos: se manda a iniciar sesión
+    if (!this.recipeService.toggleFavorite(this.recipeId)) {
+      this.navCtrl.navigateForward('/auth/login');
     }
-  }
-
-  onRatingChange(rating: number) {
-    this.selectedRating.set(rating);
-    this.commentForm.patchValue({ score: rating });
   }
 
   getRecipe() {
     this.recipeService.getRecipe(this.recipeId).pipe(timeout(15000), take(1)).subscribe({
       next: (response) => {
         if (response.result) {
-          //GUARDAR TODA LA RECETA
           this.recipe = response.data;
 
-          //GUARDAR SOLO LOS INGREDIENTES
-          this.ingredientsList = this.recipe.ingredients.split(',').map((i: any) => i.trim());
-
-          //GUARDAR SOLO LAS INSTRUCCIONES
-          this.instructionsList =  this.recipe.instructions.split('.').map((s: any) => s.trim()).filter((s: any) => s !== '');
-
-          //GUARDAR LOS COMENTARIOS DE LA RECETA
-          this.comments.set((this.recipe.comments || []).sort((a:any, b:any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()));
-          
-          setTimeout(() => {
-            const commentId = this.route.snapshot.queryParamMap.get('commentId');
-            if (commentId) {
-              const element = document.getElementById(`comment-${commentId}`)?.querySelector('.commentWrapper');
-              if (element) {
-                element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                element?.classList.add('highlight');
-                setTimeout(() => element.classList.remove('highlight'), 2000);
-              }
-            }
-          }, 300);
+          //LOS INGREDIENTES SE MUESTRAN COMO LISTA
+          this.ingredientsList = (this.recipe.ingredients || '').split(',').map((i: any) => i.trim()).filter((i: string) => i !== '');
 
           this.loadingRecipe.set(false);
         }
@@ -117,146 +97,18 @@ export class RecipeDetailComponent  implements OnInit {
         if (error.status === 422) {
           const alert = await this.alertController.create({
             header: 'Error',
-            message: error.error.msg || 'La receta no existe',
+            message: error.error.msg || 'El platillo no existe',
             buttons: ['OK']
           });
 
           await alert.present();
 
-          this.router.navigateByUrl(this.router.url.split('?')[0]); 
-          history.back();
+          this.router.navigateByUrl('/tabs/home');
           return;
         }
 
         console.log(error);
       }
     });
-  }
-
-  onIonInfinite(event: InfiniteScrollCustomEvent) {
-    setTimeout(() => {
-      event.target.complete();
-    }, 500);
-  }
-
-  calculateTotalScore(recipe: any): number {
-    if (!recipe.comments || !Array.isArray(recipe.comments) || recipe.comments.length === 0) {
-      return 0;
-    }
-
-    const validScores = recipe.comments.map((comment: any) => {
-      const score = Number(comment.score);
-      return isNaN(score) ? null : score;
-    }).filter((score: any) => score !== null);
-
-    if (validScores.length === 0) return 0;
-
-    const totalScore = validScores.reduce((sum: any, score: any) =>sum + score, 0);
-    const averageScore = totalScore / validScores.length;
-
-    return parseFloat(averageScore.toFixed(1));
-  }
-
-  //PUBLICAR COMENTARIO
-  onSubmit() {
-    if (this.commentForm.invalid) {
-      this.commentForm.markAllAsTouched();
-      return;
-    }
-
-    this.commentForm.patchValue({
-      recipe_id: this.recipeId,
-    });
-
-    const data = this.commentForm.value;
-
-    this.loading.set(true); 
-
-    this.recipeService.addComment(data).pipe(timeout(15000), take(1)).subscribe({
-      next: (response) => {
-        //ACTUALIZAR LOS COMENTARIOS
-        this.getRecipe();
-        this.getRecipes();
-
-        this.commentForm.reset();
-        this.selectedRating.set(0);
-      },
-      error: (error: HttpErrorResponse | TimeoutError) => {
-        if (error instanceof TimeoutError) {
-          this.onSubmit();
-          return;
-        }
-
-        const httpError = error as HttpErrorResponse;
-
-        const data = httpError.error?.data as Record<string, any> | undefined;
-
-        let msg = '';
-
-        if (data) {
-          const validationMessages = ([] as string[]).concat(
-            ...Object.values(data)
-          );
-
-          if (validationMessages.length > 0) {
-            msg = validationMessages.map(err => `* ${err}`).join('\n\n');
-          }
-        }
-
-        this.errorAlert(msg);
-      },
-      complete: () => {
-        this.selectedRating.set(0);
-        this.loading.set(false);
-      }
-    });
-  }
-
-  async errorAlert(message: any) {
-    const alert = await this.alertController.create({
-      header: '¡Ups! Ocurrió un problema',
-      cssClass: 'multiline-alert',
-      message: message || 'Algo salió mal. Por favor intenta de nuevo más tarde.',
-      backdropDismiss: false,
-      buttons: [
-        {
-          text: 'Entendido',
-          role: 'cancel',
-        }
-      ],
-    });
-
-    await alert.present();
-  }
-
-  getRecipes() {
-    this.recipeService.getAllRecipes().pipe(timeout(15000), take(1)).subscribe({
-      next: (response) => {
-          if (response.result) {
-          const recipesWithScore = response.data.map((recipe: any) => ({
-            ...recipe,
-            averageScore: this.calculateTotalScore(recipe)
-          }));
-
-          allRecipes.set(recipesWithScore);
-          this.loading.set(false);
-
-          //console.log(this.recipes());
-        }
-      },
-      error: (error) => {
-        console.log(error);
-        this.loading.set(false);
-      }
-    });
-  }
-
-  getIcon(gender?: string): string {
-    const genderKey = gender?.toLowerCase() ?? 'default';
-    return this.icons[genderKey] ?? 'https://ionicframework.com/docs/img/demos/avatar.svg';
-  }
-
-  ngOnDestroy(){
-    this.commentForm.reset();
   }
 }

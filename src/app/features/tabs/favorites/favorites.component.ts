@@ -31,9 +31,18 @@ export class FavoritesComponent  implements OnInit {
     return allRecipes.filter(recipe => normalize(recipe.title).includes(text));
   });
 
+  private firstRun = true;
+
   constructor(private recipeService: Recipe) {
+    // Refresca la lista cuando cambian los favoritos (ej. al quitar uno desde esta pantalla).
+    // La carga inicial la hace ngOnInit, que consulta la API directamente.
     effect(() => {
       const ids = this.favRecipes();
+
+      if (this.firstRun) {
+        this.firstRun = false;
+        return;
+      }
 
       if (ids.length === 0) {
         this.recipes.set([]);
@@ -41,23 +50,19 @@ export class FavoritesComponent  implements OnInit {
         return;
       }
 
-      this.getFavorites(ids);
+      this.getFavorites();
     })
   }
 
   ngOnInit() {
+    this.getFavorites();
   }
 
-  getFavorites(ids: number[]) {
-    this.recipeService.favorites(ids).pipe(timeout(15000), take(1)).subscribe({
+  getFavorites() {
+    this.recipeService.favorites().pipe(timeout(15000), take(1)).subscribe({
       next: (response) => {
         if (response.result) {
-          const recipesWithScore = response.data.map((recipe: any) => ({
-            ...recipe,
-            averageScore: this.calculateTotalScore(recipe)
-          }));
-
-          this.recipes.set(recipesWithScore);
+          this.recipes.set(response.data);
           this.loading.set(false);
         }
       },
@@ -69,28 +74,9 @@ export class FavoritesComponent  implements OnInit {
     });
   }
 
-  calculateTotalScore(recipe: any): number {
-    if (!recipe.comments || !Array.isArray(recipe.comments) || recipe.comments.length === 0) {
-      return 0;
-    }
-
-    const validScores = recipe.comments.map((comment: any) => {
-      const score = Number(comment.score);
-      return isNaN(score) ? null : score;
-    }).filter((score: any) => score !== null);
-
-    if (validScores.length === 0) return 0;
-
-    const totalScore = validScores.reduce((sum: any, score: any) =>sum + score, 0);
-    const averageScore = totalScore / validScores.length;
-
-    return parseFloat(averageScore.toFixed(1));
-  }
-
   handleRefresh(event: RefresherCustomEvent) {
-    const ids = this.favRecipes();
     setTimeout(() => {
-      this.getFavorites(ids);
+      this.getFavorites();
       event.target.complete();
     }, 2000);
   }

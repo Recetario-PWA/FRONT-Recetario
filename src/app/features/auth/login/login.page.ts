@@ -5,7 +5,7 @@ import { IonContent, IonHeader, IonToolbar, IonButtons, IonBackButton, IonButton
 import { Route, Router, RouterModule } from '@angular/router';
 import { Auth } from 'src/app/core/services/auth';
 import { ErrorMessagesComponent } from 'src/app/shared/components/error-messages/error-messages.component';
-import { timeout, TimeoutError } from 'rxjs';
+import { take, timeout, TimeoutError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { codeEmail } from 'src/app/core/stores/auth.store';
 
@@ -71,10 +71,47 @@ export class LoginPage implements OnInit {
           return;
         }
 
-        const msg = (error as HttpErrorResponse).error?.msg || 'Ha ocurrido un error';
+        const httpError = error as HttpErrorResponse;
+        const msg = httpError.error?.msg || 'Ha ocurrido un error';
+
+        if (httpError.error?.data?.unverified) {
+          this.unverifiedAlert(msg, userData.email);
+          return;
+        }
+
         this.loginAlert("Ups!", msg);
         this.loading.set(false);
       },
+    });
+  }
+
+  async unverifiedAlert(msg: string, email: string) {
+    this.loading.set(false);
+    const alert = await this.alertCtrl.create({
+      header: 'Cuenta sin activar',
+      message: msg,
+      backdropDismiss: false,
+      buttons: [
+        { text: 'Cerrar', role: 'cancel' },
+        {
+          text: 'Reenviar correo',
+          handler: () => this.resendActivation(email)
+        }
+      ],
+    });
+
+    await alert.present();
+  }
+
+  resendActivation(email: string) {
+    this.authService.resendActivation(email).pipe(timeout(15000), take(1)).subscribe({
+      next: (response) => this.loginAlert('Listo', response.msg),
+      error: (error: HttpErrorResponse | TimeoutError) => {
+        const msg = error instanceof TimeoutError
+          ? 'Tardó demasiado, intenta de nuevo.'
+          : (error as HttpErrorResponse).error?.msg || 'No se pudo reenviar el correo.';
+        this.loginAlert('Ups!', msg);
+      }
     });
   }
 

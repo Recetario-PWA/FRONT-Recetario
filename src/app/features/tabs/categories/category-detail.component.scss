@@ -1,0 +1,13 @@
+﻿/* Base compartida en src/global.scss (.app-header, .app-page-head, .app-grid, .skeleton-card, .app-empty) */
+ion-content.page-content {
+  --padding-bottom: 84px;
+}
+
+ion-header.app-header ion-toolbar {
+  display: flex;
+  align-items: center;
+
+  .app-page-head {
+    margin-top: 0;
+  }
+}

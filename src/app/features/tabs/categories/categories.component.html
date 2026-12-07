@@ -1,0 +1,43 @@
+<ion-header class="ion-no-border app-header" mode="ios">
+  <ion-toolbar>
+    <div class="app-page-head">
+      <div>
+        <h1 class="app-page-title">Categorías</h1>
+        <p class="app-page-sub">Explora el menú por sección</p>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="hide-scrollbar page-content">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-row class="app-grid">
+    @if (loading()) {
+      @for (skeleton of skeletons; track $index) {
+        <ion-col sizeLg="3" sizeMd="4" sizeSm="6" sizeXl="3" sizeXs="6">
+          <ion-skeleton-text [animated]="true" class="category-skeleton"></ion-skeleton-text>
+        </ion-col>
+      }
+    } @else {
+      @for (category of categories(); track category.id) {
+        <ion-col sizeLg="3" sizeMd="4" sizeSm="6" sizeXl="3" sizeXs="6">
+          <button type="button" class="category-tile" (click)="openCategory(category)"
+                  [style.background-image]="category.cover ? 'url(' + category.cover + ')' : null">
+            <span class="category-overlay">
+              <strong class="category-name">{{ category.name }}</strong>
+              <small class="category-count">{{ category.recipes_count }} {{ category.recipes_count === 1 ? 'platillo' : 'platillos' }}</small>
+            </span>
+          </button>
+        </ion-col>
+      } @empty {
+        <div class="app-empty">
+          <h4>Aún no hay categorías</h4>
+          <p>Vuelve pronto, estamos preparando el menú.</p>
+        </div>
+      }
+    }
+  </ion-row>
+</ion-content>

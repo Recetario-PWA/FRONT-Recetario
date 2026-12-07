@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { IonSearchbar, IonHeader, IonLabel, IonToolbar, IonItem, IonContent, IonAvatar, IonText, IonButton, IonList, IonIcon, IonToggle, NavController, IonSkeletonText, IonThumbnail, LoadingController } from "@ionic/angular/standalone";
 import { addIcons } from 'ionicons';
-import { chevronForwardOutline, personOutline, restaurantOutline, settingsOutline, logOutOutline, chatbubblesOutline, moonOutline } from 'ionicons/icons';
+import { chevronForwardOutline, personOutline, restaurantOutline, settingsOutline, logOutOutline, chatbubblesOutline, moonOutline, pricetagOutline, receiptOutline } from 'ionicons/icons';
 import { Auth } from 'src/app/core/services/auth';
 import { Theme } from 'src/app/core/services/theme';
 import { currentUser, userInfoLoading } from 'src/app/core/stores/auth.store';
@@ -15,7 +15,7 @@ import { clearfavList } from 'src/app/core/stores/favoriteRecipes.store';
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss'],
   standalone: true,
-  imports: [IonSkeletonText, IonThumbnail, CommonModule, RouterModule, FormsModule, IonToggle, IonIcon, IonList, IonContent, IonItem, IonLabel, IonAvatar]
+  imports: [IonButton, IonSkeletonText, IonThumbnail, CommonModule, RouterModule, FormsModule, IonToggle, IonIcon, IonList, IonContent, IonItem, IonLabel, IonAvatar]
 })
 export class DashboardComponent  implements OnInit {
   public user = computed(() => currentUser());
@@ -28,7 +28,7 @@ export class DashboardComponent  implements OnInit {
   }
 
   constructor(private router: Router, private authServive: Auth, private navCtrl: NavController, private loadingCtrl: LoadingController, public theme: Theme) {
-    addIcons({ chevronForwardOutline, personOutline, restaurantOutline, settingsOutline, logOutOutline, chatbubblesOutline, moonOutline }); 
+    addIcons({ chevronForwardOutline, personOutline, restaurantOutline, settingsOutline, logOutOutline, chatbubblesOutline, moonOutline, pricetagOutline, receiptOutline }); 
   }
 
   ngOnInit() {}
@@ -55,7 +55,7 @@ export class DashboardComponent  implements OnInit {
     this.authServive.logout().subscribe({
       next: () => {
         loading.dismiss();
-        this.navCtrl.navigateForward(['/welcome']);
+        this.navCtrl.navigateRoot(['/tabs/home']);
       },
       error: () => {
         loading.dismiss();

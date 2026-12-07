@@ -3,7 +3,7 @@
   <ion-header class="ion-no-border" slot="fixed" mode="ios">
     <ion-toolbar>
       <ion-buttons slot="start">
-        <ion-back-button mode="md" default-href="#" class="glass-btn"></ion-back-button>
+        <ion-back-button mode="md" defaultHref="/tabs/home" class="glass-btn"></ion-back-button>
       </ion-buttons>
       <ion-buttons slot="end">
         <ion-fab-button (click)="toggleFav()" class="addFavBtn glass-btn" size="small">
@@ -20,112 +20,103 @@
   <!-- Hoja fija: no se puede arrastrar hacia abajo, solo se hace scroll -->
   <section class="sheet">
     @defer (when !loadingRecipe()) {
+      <!-- Título y precio -->
       <div class="title-row">
         <h1 class="title">{{ recipe.title }}</h1>
-        <div class="rating-chip">
-          <ion-icon name="star" color="warning"></ion-icon>
-          {{ averageScore().toFixed(1) }}
+        <div class="price-chip">
+          {{ recipe.price | currency:'MXN':'symbol-narrow':'1.0-2' }}
         </div>
       </div>
 
+      <!-- Categoría, tiempo, calorías -->
       <div class="chips">
-        <span class="chip"><ion-icon name="time-outline"></ion-icon>{{ recipe.prep_time }}</span>
-        <span class="chip"><ion-icon name="restaurant-outline"></ion-icon>{{ recipe.servings }} porciones</span>
-      </div>
-
-      <div class="author">
-        <ion-avatar>
-          <img alt="Profile photo" [src]="getIcon(recipe.user?.gender)" />
-        </ion-avatar>
-        <span class="userName">{{ recipe.user?.user_name }}</span>
-      </div>
-
-      <ion-accordion-group [multiple]="true" [value]="['ingredients', 'steps']" class="recipe-accordion">
-        <ion-accordion value="ingredients">
-          <ion-item slot="header" lines="none">
-            <ion-label class="acc-title">Ingredientes</ion-label>
-          </ion-item>
-          <div slot="content" class="acc-content">
-            @for (ingredient of ingredientsList; track $index) {
-              <div class="ingredient-row">
-                <div class="ingredient-marker"></div>
-                <span lang="es">{{ ingredient }}</span>
-              </div>
-            }
-          </div>
-        </ion-accordion>
-
-        <ion-accordion value="steps">
-          <ion-item slot="header" lines="none">
-            <ion-label class="acc-title">Preparación</ion-label>
-          </ion-item>
-          <div slot="content" class="acc-content">
-            @for (instruction of instructionsList; track $index; let i = $index) {
-              <div class="step-row">
-                <div class="number-pill">{{ i + 1 }}</div>
-                <p class="step-text" lang="es">{{ instruction }}.</p>
-              </div>
-            }
-          </div>
-        </ion-accordion>
-      </ion-accordion-group>
-
-      <!-- Agregar comentario -->
-      <div class="addCommentContainer">
-        <form [formGroup]="commentForm" (ngSubmit)="onSubmit()">
-          <div class="inputContainer">
-            <ion-label>Calificación</ion-label>
-            <app-star-rating [rating]="selectedRating()" (ratingChanged)="onRatingChange($event)"></app-star-rating>
-          </div>
-          <app-error-messages label="Este campo" [control]="getControl('score')"></app-error-messages>
-
-          <div class="inputContainer">
-            <ion-label>Comentario</ion-label>
-            <textarea formControlName="info" autocapitalize="on" wrap="hard" minlength="20" maxlength="1000" spellcheck="true" rows="5" placeholder="Redacta tu comentario"></textarea>
-          </div>
-          <app-error-messages label="Este campo" [control]="getControl('info')"></app-error-messages>
-
-          <ion-button [disabled]="loading()" type="submit" expand="block" class="app-btn customBtn">
-            <ion-icon name="chatbubble-outline" slot="start"></ion-icon>
-            {{ loading() ? 'Agregando...' : 'Agregar comentario' }}
-          </ion-button>
-        </form>
-      </div>
-
-      <h2 class="comments-title">Comentarios ({{ comments().length }})</h2>
-
-      <div class="comments-list">
-        @for (comment of comments(); track comment.id) {
-          <div class="commentContainer" [id]="'comment-' + comment.id">
-            <div class="commentWrapper">
-              <ion-item lines="none">
-                <ion-avatar slot="start">
-                  <img [src]="getIcon(comment.user.gender)" alt="avatar" />
-                </ion-avatar>
-                <ion-label>
-                  <h2>{{ comment.user.user_name }}</h2>
-                  <p class="comment-time">{{ comment.created_at | timeAgo }}</p>
-                </ion-label>
-              </ion-item>
-
-              <ion-card-content>
-                <div class="comment-rating">
-                  <ion-icon
-                    *ngFor="let star of [1,2,3,4,5]"
-                    [name]="star <= comment.score ? 'star' : 'star-outline'"
-                    color="warning">
-                  </ion-icon>
-                </div>
-                <p>{{ comment.content }}</p>
-              </ion-card-content>
-            </div>
-          </div>
-        } @empty {
-          <div class="ion-margin ion-text-center">
-            <p>Todavía no hay comentarios… ¡anímate a ser el primero!</p>
-          </div>
+        @if (recipe.category) {
+          <span class="chip"><ion-icon name="pricetag-outline"></ion-icon>{{ recipe.category }}</span>
+        }
+        @if (recipe.prep_time) {
+          <span class="chip"><ion-icon name="time-outline"></ion-icon>{{ recipe.prep_time }}</span>
+        }
+        @if (recipe.calories) {
+          <span class="chip"><ion-icon name="flame-outline"></ion-icon>{{ recipe.calories }} kcal</span>
+        }
+        @if (!recipe.available) {
+          <span class="chip chip-soldout">Agotado</span>
         }
       </div>
+
+      <!-- Etiquetas de dieta -->
+      @if (recipe.tags?.length) {
+        <div class="tags">
+          @for (tag of recipe.tags; track tag) {
+            <span class="tag" [ngClass]="tagClass(tag)">{{ tag }}</span>
+          }
+        </div>
+      }
+
+      <!-- Popularidad -->
+      @if (recipe.favorites_count > 0) {
+        <p class="popular-note">
+          <ion-icon name="heart" color="danger"></ion-icon>
+          {{ recipe.favorites_count === 1 ? 'A 1 persona le encanta' : 'A ' + recipe.favorites_count + ' personas les encanta' }}
+        </p>
+      }
+
+      <!-- Descripción -->
+      @if (recipe.description) {
+        <p class="description">{{ recipe.description }}</p>
+      }
+
+      <!-- Ingredientes -->
+      @if (ingredientsList.length) {
+        <h2 class="section-heading">Ingredientes</h2>
+        <div class="ingredient-pills">
+          @for (ingredient of ingredientsList; track $index) {
+            <span class="ingredient-pill">{{ ingredient }}</span>
+          }
+        </div>
+      }
+
+      <!-- Alérgenos -->
+      <h2 class="section-heading">Alérgenos</h2>
+      @if (recipe.allergens?.length) {
+        <div class="allergen-box">
+          <ion-icon name="warning-outline"></ion-icon>
+          <div>
+            <strong>Contiene:</strong>
+            {{ recipe.allergens.join(', ') }}
+          </div>
+        </div>
+      } @else {
+        <p class="muted-note">No tiene alérgenos principales declarados.</p>
+      }
+
+      <!-- Agregar al pedido (se queda fijo abajo mientras se hace scroll) -->
+      @if (canOrder() && recipe.available) {
+        <div class="order-bar">
+          <div class="stepper">
+            <button type="button" (click)="changeQty(-1)" [disabled]="qty() <= 1" aria-label="Menos">−</button>
+            <span>{{ qty() }}</span>
+            <button type="button" (click)="changeQty(1)" [disabled]="qty() >= MAX_QUANTITY" aria-label="Más">+</button>
+          </div>
+          <button type="button" class="add-btn" (click)="addToOrder()">
+            Agregar · {{ recipe.price * qty() | currency:'MXN':'symbol-narrow':'1.0-2' }}
+          </button>
+        </div>
+      }
+
+      <!-- Otros platillos de la misma categoría -->
+      @if (recipe.related?.length) {
+        <h2 class="section-heading">También te puede gustar</h2>
+        <div class="related-row hide-scrollbar">
+          @for (item of recipe.related; track item.id) {
+            <button type="button" class="related-card" (click)="openRecipe(item.id)">
+              <span class="related-img" [style.background-image]="item.image_path ? 'url(' + item.image_path + ')' : null"></span>
+              <span class="related-title">{{ item.title }}</span>
+              <span class="related-price">{{ item.price | currency:'MXN':'symbol-narrow':'1.0-2' }}</span>
+            </button>
+          }
+        </div>
+      }
     } @placeholder {
       <div class="title-row">
         <ion-skeleton-text [animated]="true" style="width: 65%; height: 1.6rem"></ion-skeleton-text>
@@ -134,10 +125,6 @@
       <div class="chips">
         <ion-skeleton-text [animated]="true" style="width: 90px; height: 2rem"></ion-skeleton-text>
         <ion-skeleton-text [animated]="true" style="width: 110px; height: 2rem"></ion-skeleton-text>
-      </div>
-      <div class="author">
-        <ion-thumbnail><ion-skeleton-text [animated]="true"></ion-skeleton-text></ion-thumbnail>
-        <ion-skeleton-text [animated]="true" style="width: 40%"></ion-skeleton-text>
       </div>
       <div class="loadingContainer">
         <ion-spinner name="dots"></ion-spinner>

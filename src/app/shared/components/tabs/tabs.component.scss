@@ -1,50 +1,91 @@
-﻿ion-tabs {
-  ion-fab {
-    margin-bottom: env(safe-area-inset-bottom);
-    ion-fab-button {
-      --color: white;
-      --box-shadow: none;
+﻿// Barra de pestañas flotante tipo cápsula: la pestaña activa se resalta con una "píldora"
+ion-tabs {
+  // Resumen del pedido, justo encima de la barra de pestañas
+  .cart-bar {
+    position: absolute;
+    z-index: 5;
+    left: 16px;
+    right: 16px;
+    // 10px (separación de la barra de pestañas) + 62px (su alto total) + 8px de espacio entre ambas
+    bottom: calc(var(--ion-safe-area-bottom, 0px) + 10px + 62px + 8px);
+    max-width: 420px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ion-color-primary);
+    color: #fff;
+    font-family: var(--app-font);
+    font-size: 0.95rem;
+    font-weight: 600;
+    box-shadow: 0 8px 22px rgba(31, 36, 77, 0.28);
+    cursor: pointer;
+
+    .cart-bar-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .cart-bar-label {
+      flex: 1;
+      text-align: left;
     }
   }
+
   ion-tab-bar {
     --border: 0;
     --background: transparent;
+
+    // Cápsula flotante, separada de los bordes de la pantalla
     position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    border-radius: 25px 25px 0 0;
-    width: 100%;
-    &:after {
-      content: " ";
-      width: 100%;
-      bottom: 0;
-      background: var(--ion-color-light);
-      height: env(safe-area-inset-bottom);
-      position: absolute;
-    }
+    left: 16px;
+    right: 16px;
+    bottom: calc(var(--ion-safe-area-bottom, 0px) + 10px);
+    width: auto;
+    max-width: 420px;
+    margin: 0 auto;
+    // Alto total fijo: 52px de contenido + 5px de relleno arriba y abajo = 62px
+    box-sizing: content-box;
+    height: 52px;
+    min-height: 0;
+    padding: 5px;
+    gap: 4px;
+    border-radius: 999px;
+    contain: none;
+    background: var(--app-surface, var(--ion-color-light));
+    box-shadow: 0 8px 28px rgba(31, 36, 77, 0.18), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
     ion-tab-button {
-      --background: var(--ion-color-light);
-    }
-    svg {
-      width: 72px;
-      margin-top: 19.5px;
-      path {
-        fill: var(--ion-color-light);
+      --background: transparent;
+      --background-focused: transparent;
+      --color: var(--secondary-text, var(--ion-color-medium));
+      --color-selected: var(--ion-color-primary);
+      --padding-top: 0;
+      --padding-bottom: 0;
+      height: 100%;
+      min-height: 0;
+      border-radius: 999px;
+      transition: background-color 0.2s ease;
+
+      ion-icon {
+        font-size: 22px;
       }
-    }
-    ion-badge.notification-dot {
-      --background: var(--ion-color-primary);
-      width: 8px;
-      height: 8px;
-      --color: white;
-      font-weight: 600;
-      margin: 0 auto;
-      border-radius: 50%;
+
+      // Pestaña activa: píldora más clara detrás del icono
+      &.tab-selected {
+        background: color-mix(in srgb, var(--ion-color-primary) 16%, transparent);
+      }
     }
   }
 }
-
-
-
-

@@ -8,7 +8,7 @@ export const codeGuard: CanActivateFn = (route, state) => {
   if (codeEmail()) {
     return true;
   } else {
-    router.navigateByUrl('/welcome');
+    router.navigateByUrl('/auth/login');
     return false;
   }
 };

@@ -1,10 +1,13 @@
-<ion-card>
+<ion-card [class.unavailable]="!available">
   <ion-thumbnail>
     <ion-img (click)="goToDetails()" [src]="image_url && image_url.trim() !== '' ? image_url : 'https://ionicframework.com/docs/img/demos/thumbnail.svg'"></ion-img>
 
     <div class="rating">
-      <ion-icon name="star" color="warning"></ion-icon>
-       {{ rating }}
+      @if (available) {
+        {{ price | currency:'MXN':'symbol-narrow':'1.0-2' }}
+      } @else {
+        Agotado
+      }
     </div>
 
     <ion-button (click)="toggleFav()" class="favorite" size="small" shape="round">
@@ -19,18 +22,17 @@
         <strong>{{ title }}</strong>
       </ion-text>
       <p class="time-info">
-        <span class="meta">
-          <ion-icon name="time-outline"></ion-icon>
-          <ion-text><small>{{ cooking_time }}</small></ion-text>
-        </span>
-        @if (servings) {
+        @if (category) {
+          <span class="meta"><ion-text><small>{{ category }}</small></ion-text></span>
+        }
+        @if (cooking_time) {
           <span class="meta">
-            <ion-icon name="restaurant-outline"></ion-icon>
-            <ion-text><small>{{ servings }} porc.</small></ion-text>
+            <ion-icon name="time-outline"></ion-icon>
+            <ion-text><small>{{ cooking_time }}</small></ion-text>
           </span>
         }
       </p>
     </ion-label>
   </ion-item>
-  
+
 </ion-card>

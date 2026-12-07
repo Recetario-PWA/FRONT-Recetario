@@ -3,6 +3,8 @@ import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { catchError, finalize, from, map, Observable, of, shareReplay, switchMap, tap } from 'rxjs';
 import { currentUser, userInfoLoading } from '../stores/auth.store';
+import { clearfavList } from '../stores/favoriteRecipes.store';
+import { Recipe } from './recipes/recipe';
 import { PushService } from './push';
 import { Recaptcha } from './recaptcha';
 import { AlertController } from '@ionic/angular/standalone';
@@ -14,7 +16,7 @@ export class Auth {
   private baseUrl: string;
   private userInfoRequest$: Observable<any> | null = null;
 
-  constructor(private httpClient: HttpClient, private push: PushService, private alertCtrl: AlertController, private recaptcha: Recaptcha){
+  constructor(private httpClient: HttpClient, private push: PushService, private alertCtrl: AlertController, private recaptcha: Recaptcha, private recipeService: Recipe){
     this.baseUrl = `${environment.apiUrlBase}auth/`;
   }
 
@@ -70,6 +72,7 @@ export class Auth {
         next: (response) => {
           if (response.result) {
             currentUser.set(response.data);
+            this.recipeService.loadFavorites();
           } else {
             currentUser.set(null);
           }
@@ -86,6 +89,12 @@ export class Auth {
     return this.userInfoRequest$;
   }
 
+  resendActivation(email: string): Observable<any> {
+    return this.withCaptcha('resend_activation', { email }).pipe(
+      switchMap(body => this.httpClient.post(`${this.baseUrl}resend-activation`, body))
+    );
+  }
+
   resendCode(email: any): Observable<any> {
     return this.sendCode({ email: email });
   }
@@ -97,6 +106,7 @@ export class Auth {
       ),
       tap(() => {
         currentUser.set(null);
+        clearfavList();
       })
     );
   }

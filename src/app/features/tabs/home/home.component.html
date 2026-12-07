@@ -2,14 +2,10 @@
   <ion-toolbar class="wrapper">
     <!-- Saludo -->
     <div class="greeting-row">
-      @defer (when !userLoading()) {
+      @if (user()) {
         <ion-avatar class="user-avatar">
           <img alt="Profile photo" [src]="getIcon()" />
         </ion-avatar>
-      } @placeholder {
-        <ion-thumbnail class="iconUser">
-          <ion-skeleton-text [animated]="true"></ion-skeleton-text>
-        </ion-thumbnail>
       }
 
       <div class="greeting-text">
@@ -17,23 +13,21 @@
           <ion-icon [name]="greetingIcon"></ion-icon>
           {{ greeting }}
         </span>
-        @defer (when !userLoading()) {
-          <h1 class="greeting-name">{{ user()?.user_name || 'user' }}</h1>
-        } @placeholder {
-          <ion-skeleton-text [animated]="true" style="width: 55%; height: 1.4rem; margin: 4px 0 0;"></ion-skeleton-text>
-        }
+        <h1 class="greeting-name">{{ user()?.user_name || 'Bienvenido' }}</h1>
       </div>
     </div>
 
-    <p class="greeting-sub">¿Qué te gustaría cocinar hoy?</p>
+    <p class="greeting-sub">¿Qué se te antoja hoy?</p>
 
-    <ion-searchbar [value]="searchBar()" (input)="searchBar.set($any($event.target).value)" (ionClear)="searchBar.set('')" class="app-searchbar" debounce="800" inputmode="search" mode="ios" placeholder="Buscar receta"></ion-searchbar>
+    <ion-searchbar [value]="searchBar()" (input)="onSearch($any($event.target).value)" (ionClear)="onSearch('')" class="app-searchbar" debounce="0" inputmode="search" mode="ios" placeholder="Buscar platillo"></ion-searchbar>
 
-    <!-- Filtros rápidos -->
+    <!-- Filtros rápidos (las categorías están en su propia pestaña) -->
     <div class="chips-row hide-scrollbar">
-      <button type="button" class="filter-chip" [class.active]="filter() === 'all'" (click)="filter.set('all')">Todas</button>
-      <button type="button" class="filter-chip" [class.active]="filter() === 'top'" (click)="filter.set('top')">Mejor calificadas</button>
-      <button type="button" class="filter-chip" [class.active]="filter() === 'favs'" (click)="filter.set('favs')">Favoritas</button>
+      <button type="button" class="filter-chip" [class.active]="filter() === ALL" (click)="filter.set(ALL)">Todo</button>
+      <button type="button" class="filter-chip" [class.active]="filter() === POPULAR" (click)="filter.set(POPULAR)">Populares</button>
+      @if (user()) {
+        <button type="button" class="filter-chip" [class.active]="filter() === FAVS" (click)="filter.set(FAVS)">Favoritos</button>
+      }
     </div>
   </ion-toolbar>
 </ion-header>
@@ -51,18 +45,24 @@
       @defer (when !loading()) {
         @for (recipe of filteredRecipes(); track recipe.id) {
           <ion-col sizeLg="3" sizeMd="4" sizeSm="6" sizeXl="3" sizeXs="6">
-            <app-recipe-card [recipe_id]="recipe.id" [title]="recipe.title" [rating]="recipe.averageScore" [cooking_time]="recipe.prep_time" [servings]="recipe.servings" [image_url]="recipe.image_path"></app-recipe-card>
+            <app-recipe-card [recipe_id]="recipe.id" [title]="recipe.title" [price]="recipe.price" [category]="recipe.category" [available]="recipe.available" [cooking_time]="recipe.prep_time" [image_url]="recipe.image_path"></app-recipe-card>
           </ion-col>
         } @empty {
           @if (recipes().length === 0) {
             <div class="ion-text-center ion-padding empty-state">
-              <h4>Parece que la cocina está vacía</h4>
+              <h4>Por ahora el menú está vacío</h4>
             </div>
           }
-          @else if (filter() === 'favs' && !searchBar().trim()) {
+          @else if (filter() === POPULAR && !searchBar().trim()) {
             <div class="ion-text-center ion-padding empty-state">
-              <h4>Aún no tienes favoritas</h4>
-              <p>Toca el corazón de una receta para guardarla aquí.</p>
+              <h4>Aún no hay platillos populares</h4>
+              <p>Aparecerán aquí cuando los clientes marquen favoritos.</p>
+            </div>
+          }
+          @else if (filter() === FAVS && !searchBar().trim()) {
+            <div class="ion-text-center ion-padding empty-state">
+              <h4>Aún no tienes favoritos</h4>
+              <p>Toca el corazón de un platillo para guardarlo aquí.</p>
             </div>
           }
           @else {

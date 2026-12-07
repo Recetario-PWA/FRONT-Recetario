@@ -1,0 +1,141 @@
+<ion-header class="ion-no-border app-header" mode="ios">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button mode="md" defaultHref="/tabs/home" text="" icon="chevron-back-outline"></ion-back-button>
+    </ion-buttons>
+    <div class="app-page-head">
+      <div>
+        <h1 class="app-page-title">Mi pedido</h1>
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="hide-scrollbar cart-content">
+  @if (items().length === 0) {
+    <div class="app-empty">
+      <h4>Tu pedido está vacío</h4>
+      <p>Agrega platillos desde el menú.</p>
+      <ion-button class="app-btn" routerLink="/tabs/home">Ver menú</ion-button>
+    </div>
+  } @else if (!orderingAvailable()) {
+    <div class="app-empty">
+      <h4>Los pedidos no están disponibles por ahora</h4>
+      <p>Puedes seguir viendo el menú.</p>
+    </div>
+  } @else {
+    <!-- Platillos -->
+    <section class="cart-list">
+      @for (item of items(); track item.id) {
+        <article class="cart-item" [class.is-unavailable]="unavailableIds().has(item.id)">
+          <div class="cart-item-top">
+            <div class="cart-item-info">
+              <strong class="cart-item-title">{{ item.title }}</strong>
+              @if (unavailableIds().has(item.id)) {
+                <span class="cart-item-warning">Ya no está disponible: quítalo para continuar</span>
+              } @else {
+                <span class="cart-item-price">{{ formatMoney(item.price) }} c/u</span>
+              }
+            </div>
+            <button type="button" class="icon-btn" (click)="remove(item.id)" aria-label="Quitar">
+              <ion-icon name="trash-outline"></ion-icon>
+            </button>
+          </div>
+
+          <div class="cart-item-bottom">
+            <div class="stepper">
+              <button type="button" (click)="changeQuantity(item.id, -1, item.quantity)" aria-label="Menos">−</button>
+              <span>{{ item.quantity }}</span>
+              <button type="button" (click)="changeQuantity(item.id, 1, item.quantity)" [disabled]="item.quantity >= MAX_QUANTITY" aria-label="Más">+</button>
+            </div>
+            <strong>{{ formatMoney(item.price * item.quantity) }}</strong>
+          </div>
+
+          <input class="note-input" type="text" maxlength="120" placeholder="Nota (ej. sin cebolla)"
+                 [ngModel]="item.note" (ngModelChange)="onNote(item.id, $event)">
+        </article>
+      }
+      <button type="button" class="link-btn" (click)="clear()">Vaciar pedido</button>
+    </section>
+
+    <!-- Tipo de pedido -->
+    <section class="app-card cart-section">
+      <h2 class="cart-section-title">¿Cómo lo quieres?</h2>
+      <div class="type-options">
+        @for (option of availableTypes(); track option.value) {
+          <button type="button" class="type-chip" [class.active]="type() === option.value" (click)="selectType(option.value)">{{ option.label }}</button>
+        }
+      </div>
+
+      <div class="app-field">
+        <label>Tu nombre</label>
+        <input type="text" maxlength="60" placeholder="¿A nombre de quién?" autocomplete="name"
+               [ngModel]="customerName()" (ngModelChange)="customerName.set($event)">
+      </div>
+
+      @if (type() === 'delivery') {
+        <div class="app-field">
+          <label>Dirección de entrega</label>
+          <input type="text" maxlength="200" placeholder="Calle, número, colonia y referencias" autocomplete="street-address"
+                 [ngModel]="address()" (ngModelChange)="address.set($event)">
+        </div>
+      }
+
+      @if (type() === 'dine_in') {
+        <div class="app-field">
+          <label>Número de mesa</label>
+          <input type="number" inputmode="numeric" min="1" placeholder="Ej. 5"
+                 [ngModel]="tableInput()" (ngModelChange)="tableInput.set($event)">
+          @if (tableInput() && !tableValid()) {
+            <small class="field-error">Ingresa un número de mesa válido{{ settings()?.tables_count ? ' (1 a ' + settings()?.tables_count + ')' : '' }}.</small>
+          }
+        </div>
+      }
+
+      <div class="app-field">
+        <label>Comentarios (opcional)</label>
+        <input type="text" maxlength="200" placeholder="Algo que debamos saber"
+               [ngModel]="notes()" (ngModelChange)="notes.set($event)">
+      </div>
+    </section>
+
+    <!-- Cupón -->
+    <section class="app-card cart-section">
+      <h2 class="cart-section-title">¿Tienes un cupón?</h2>
+      @if (coupon(); as applied) {
+        <div class="coupon-applied">
+          <ion-icon name="pricetag-outline"></ion-icon>
+          <span><strong>{{ applied.code }}</strong> · -{{ formatMoney(applied.discount) }}</span>
+          <button type="button" class="icon-btn" (click)="removeCoupon()" aria-label="Quitar cupón"><ion-icon name="close-circle"></ion-icon></button>
+        </div>
+      } @else {
+        <div class="coupon-row">
+          <input type="text" maxlength="30" placeholder="Código" autocapitalize="characters"
+                 [ngModel]="couponInput()" (ngModelChange)="couponInput.set($event)" (keyup.enter)="applyCoupon()">
+          <ion-button class="app-btn" size="small" [disabled]="!couponInput().trim() || couponLoading()" (click)="applyCoupon()">Aplicar</ion-button>
+        </div>
+      }
+      @if (couponError()) {
+        <small class="field-error">{{ couponError() }}</small>
+      }
+    </section>
+
+    <!-- Total -->
+    <section class="cart-totals">
+      <div class="row"><span>Subtotal</span><span>{{ formatMoney(subtotal()) }}</span></div>
+      @if (discount() > 0) {
+        <div class="row discount"><span>Cupón {{ coupon()?.code }}</span><span>-{{ formatMoney(discount()) }}</span></div>
+      }
+      @if (deliveryFee() > 0) {
+        <div class="row"><span>Envío</span><span>{{ formatMoney(deliveryFee()) }}</span></div>
+      }
+      <div class="row total"><span>Total</span><span>{{ formatMoney(total()) }}</span></div>
+    </section>
+
+    <ion-button expand="block" class="app-btn whatsapp-btn" [disabled]="!canSend() || sending()" (click)="sendWhatsApp()">
+      <ion-icon name="logo-whatsapp" slot="start"></ion-icon>
+      {{ sending() ? 'Registrando…' : 'Enviar pedido por WhatsApp' }}
+    </ion-button>
+    <p class="cart-hint">Se abrirá WhatsApp con tu pedido ya escrito. Solo tienes que enviarlo; el negocio te confirmará.</p>
+  }
+</ion-content>

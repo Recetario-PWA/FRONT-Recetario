@@ -4,47 +4,40 @@ import { authenticatedGuard } from './core/guards/authenticated-guard';
 import { codeGuard } from './core/guards/code-guard';
 
 export const routes: Routes = [
-  {
-    path: 'welcome',
-    canActivate: [authenticatedGuard],
-    loadComponent: () => import('./features/welcome/welcome.page').then(m => m.WelcomePage)
-  },
+  // El menú es público: cualquiera puede verlo sin iniciar sesión
   {
     path: 'recipe-detail/:id',
     loadComponent: () => import('./features/recipe-detail/recipe-detail.component').then( m => m.RecipeDetailComponent)
   },
   {
+    path: 'cart',
+    loadComponent: () => import('./features/cart/cart.page').then( m => m.CartPage)
+  },
+  {
     path: 'tabs',
     loadComponent: () => import('./shared/components/tabs/tabs.component').then( m => m.TabsComponent),
-    canActivateChild: [tokenGuard],
     children: [
       {
         path: 'home',
         loadComponent: () => import('./features/tabs/home/home.component').then( m => m.HomeComponent)
       },
       {
+        path: 'categories',
+        loadComponent: () => import('./features/tabs/categories/categories.component').then( m => m.CategoriesComponent)
+      },
+      {
+        path: 'categories/:id',
+        loadComponent: () => import('./features/tabs/categories/category-detail.component').then( m => m.CategoryDetailComponent)
+      },
+      // Solo con sesión iniciada
+      {
         path: 'favorites',
+        canActivate: [tokenGuard],
         loadComponent: () => import('./features/tabs/favorites/favorites.component').then( m => m.FavoritesComponent)
-      },
-      {
-        path: 'recipe/add',
-        loadComponent: () => import('./features/tabs/add-recipe/add-recipe.component').then( m => m.AddRecipeComponent)
-      },
-      {
-        path: 'recipe/:id',
-        loadComponent: () => import('./features/tabs/add-recipe/add-recipe.component').then( m => m.AddRecipeComponent)
       },
       {
         path: 'dashboard',
         loadComponent: () => import('./features/tabs/dashboard/dashboard.component').then( m => m.DashboardComponent)
-      },
-      {
-        path: 'notifications',
-        loadComponent: () => import('./features/tabs/notifications/notifications.component').then( m => m.NotificationsComponent)
-      },
-      {
-        path: 'send-rol-Request',
-        loadComponent: () => import('./features/tabs/rol-request/rol-request.page').then( m => m.RolRequestPage)
       }
     ]
   },
@@ -77,28 +70,29 @@ export const routes: Routes = [
   },
   {
     path: 'dashboard',
+    canActivate: [tokenGuard],
     children: [
+      {
+        path: 'coupons',
+        loadComponent: () => import('./features/account/coupons.page').then( m => m.CouponsPage)
+      },
+      {
+        path: 'orders',
+        loadComponent: () => import('./features/account/orders.page').then( m => m.OrdersPage)
+      },
       {
         path: 'edit-profile',
         loadComponent: () => import('./features/dashboard/edit-profile/edit-profile.page').then( m => m.EditProfilePage)
-      },
-      {
-        path: 'my-recipes',
-        loadComponent: () => import('./features/dashboard/my-recipes/my-recipes.page').then( m => m.MyRecipesPage)
-      },
-      {
-        path: 'my-comments',
-        loadComponent: () => import('./features/dashboard/my-comments/my-comments.page').then( m => m.MyCommentsPage)
       }
     ]
   },
   {
     path: '',
-    redirectTo: 'welcome',
+    redirectTo: 'tabs/home',
     pathMatch: 'full'
   },
   {
-    path: 'rol-request',
-    loadComponent: () => import('./features/tabs/rol-request/rol-request.page').then( m => m.RolRequestPage)
+    path: '**',
+    redirectTo: 'tabs/home'
   }
 ];

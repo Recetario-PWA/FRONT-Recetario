@@ -2,12 +2,12 @@
   <ion-toolbar>
     <div class="app-page-head">
       <div>
-        <h1 class="app-page-title">Favoritas</h1>
-        <p class="app-page-sub">Tus recetas guardadas</p>
+        <h1 class="app-page-title">Favoritos</h1>
+        <p class="app-page-sub">Tus platillos guardados</p>
       </div>
     </div>
 
-    <ion-searchbar [value]="searchBar()" (input)="searchBar.set($any($event.target).value)" (ionClear)="searchBar.set('')" class="app-searchbar" debounce="800" inputmode="search" mode="ios" placeholder="Buscar receta"></ion-searchbar>
+    <ion-searchbar [value]="searchBar()" (input)="searchBar.set($any($event.target).value)" (ionClear)="searchBar.set('')" class="app-searchbar" debounce="800" inputmode="search" mode="ios" placeholder="Buscar platillo"></ion-searchbar>
   </ion-toolbar>
 </ion-header>
 
@@ -21,13 +21,13 @@
     @defer (when !loading()) {
       @for (recipe of filteredRecipes(); track recipe.id) {
         <ion-col sizeLg="3" sizeMd="4" sizeSm="6" sizeXl="3" sizeXs="6">
-          <app-recipe-card [recipe_id]="recipe.id" [title]="recipe.title" [rating]="recipe.averageScore" [cooking_time]="recipe.prep_time" [servings]="recipe.servings" [image_url]="recipe.image_path"></app-recipe-card>
+          <app-recipe-card [recipe_id]="recipe.id" [title]="recipe.title" [price]="recipe.price" [category]="recipe.category" [available]="recipe.available" [cooking_time]="recipe.prep_time" [image_url]="recipe.image_path"></app-recipe-card>
         </ion-col>
       } @empty {
         @if (recipes().length === 0) {
           <div class="app-empty">
-            <h4>Aún no tienes favoritas</h4>
-            <p>Toca el corazón de una receta para guardarla aquí.</p>
+            <h4>Aún no tienes favoritos</h4>
+            <p>Toca el corazón de un platillo para guardarlo aquí.</p>
           </div>
         }
         @else {

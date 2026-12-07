@@ -1,6 +1,6 @@
 import { HttpClient, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { switchMap } from 'rxjs';
+import { catchError, switchMap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];
@@ -28,10 +28,13 @@ export const tokenHandlerInterceptor: HttpInterceptorFn = (req, next) => {
     return next(xsrf ? base.clone({ headers: base.headers.set('X-XSRF-TOKEN', xsrf) }) : base);
   };
 
-  if (readXsrfCookie()) {
-    return send();
-  }
-
   const csrfUrl = environment.apiUrlBase.replace(/api\/?$/, '') + 'sanctum/csrf-cookie';
-  return http.get(csrfUrl, { withCredentials: true }).pipe(switchMap(() => send()));
+  const refreshAndSend = () => http.get(csrfUrl, { withCredentials: true }).pipe(switchMap(() => send()));
+
+  // 419: la cookie CSRF/sesión venció o quedó de otra sesión; se renueva y se reintenta una sola vez
+  const sendWithRetry = () => send().pipe(
+    catchError((error) => error?.status === 419 ? refreshAndSend() : throwError(() => error))
+  );
+
+  return readXsrfCookie() ? sendWithRetry() : refreshAndSend();
 };
