@@ -1,80 +1,74 @@
-<ion-content [fullscreen]="true">
-<ion-header class="ion-no-border">
+<ion-content [fullscreen]="true" class="auth-content">
+  <ion-header class="ion-no-border">
     <ion-toolbar>
       <ion-buttons slot="start">
-        <ion-back-button mode="md" defaultHref="/" text=""></ion-back-button>
+        <ion-back-button mode="md" defaultHref="/" text="" icon="chevron-back-outline" class="soft-back"></ion-back-button>
       </ion-buttons>
     </ion-toolbar>
   </ion-header>
-  <ion-grid>
-    <ion-label color="white" class="ion-margin">
-      Crear cuenta ✨
-    </ion-label>
-    <h4 class="info ion-margin">Completa tus datos para unirte a la comunidad.</h4>
-  </ion-grid>
 
-  <ion-row>
-    <ion-list lines="full">
-      <ion-item-group class="ion-margin-horizontal ion-margin-bottom">
-        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
-        <!-- NOMBRE -->
-        <ion-item lines="none">
-          <ion-label position="stacked">Nombre(s)</ion-label>
-          <input formControlName="name" value="" type="text" placeholder="Ej. Tyler">
-          <app-error-messages [control]="getControl('name')" label="Este campo" messageFormat="No debe incluir números o símbolos" ></app-error-messages>
-        </ion-item>
+  <div class="app-hero">
+    <div class="app-badge"><ion-icon name="person-add-outline"></ion-icon></div>
+    <h1>Crear cuenta</h1>
+    <p>Completa tus datos para unirte a la comunidad.</p>
+  </div>
 
-        <ion-item lines="none">
-          <ion-label position="stacked">Apellido(s)</ion-label>
-          <input formControlName="last_name" type="text" placeholder="Ej. Joseph">
-          <app-error-messages [control]="getControl('last_name')" label="Este campo" messageFormat="No debe incluir números o símbolos"></app-error-messages>
-        </ion-item>
+  <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="app-card">
+    <!-- NOMBRE -->
+    <div class="app-field">
+      <label>Nombre(s)</label>
+      <input formControlName="name" type="text" placeholder="Ej. Tyler" autocomplete="given-name">
+      <app-error-messages [control]="getControl('name')" label="Este campo" messageFormat="No debe incluir números o símbolos"></app-error-messages>
+    </div>
 
-        <ion-item lines="none">
-          <ion-label position="stacked">Username</ion-label>
-          <input formControlName="user_name" type="text" placeholder="tylerrjoseph">
-          <app-error-messages [control]="getControl('user_name')" label="Este campo"></app-error-messages>
-        </ion-item>
+    <div class="app-field">
+      <label>Apellido(s)</label>
+      <input formControlName="last_name" type="text" placeholder="Ej. Joseph" autocomplete="family-name">
+      <app-error-messages [control]="getControl('last_name')" label="Este campo" messageFormat="No debe incluir números o símbolos"></app-error-messages>
+    </div>
 
-        <ion-item lines="none">
-          <ion-label position="stacked">Género</ion-label>
-          <ion-select formControlName="gender" class="ion-margin-bottom" mode="md" aria-label="Genero" interface="popover" placeholder="Seleccionar">
-            <ion-select-option value="femenino">Femenino</ion-select-option>
-            <ion-select-option value="masculino">Masculino</ion-select-option>
-            <ion-select-option value="39 tipos de gays">39 tipos de gays🏳️‍🌈</ion-select-option>
-          </ion-select>
-          <app-error-messages [control]="getControl('gender')" label="Este campo"></app-error-messages>
-        </ion-item>
+    <div class="app-field">
+      <label>Username</label>
+      <input formControlName="user_name" type="text" placeholder="tylerrjoseph" autocomplete="username">
+      <app-error-messages [control]="getControl('user_name')" label="Este campo"></app-error-messages>
+    </div>
 
-        <ion-item lines="none">
-          <ion-label position="stacked">Correo electronico</ion-label>
-          <input formControlName="email" type="email" placeholder="ejemplo@gmail.com">
-          <app-error-messages [control]="getControl('email')" label="Este campo"></app-error-messages>
-        </ion-item>
-        
-        <ion-item lines="none">
-          <ion-label position="stacked">Contraseña</ion-label>
-          <ion-input formControlName="password" type="password">
-            <ion-input-password-toggle slot="end"></ion-input-password-toggle>
-          </ion-input>
-          <app-error-messages [control]="getControl('password')" label="Este campo" messageFormat="Mínimo 8 caracteres de longitud. Debe incluir al menos una mayúscula, una minúscula, un número y un símbolo"></app-error-messages>
-        </ion-item>
+    <div class="app-field">
+      <label>Género</label>
+      <ion-select class="app-input" formControlName="gender" mode="md" aria-label="Genero" interface="popover" placeholder="Seleccionar">
+        <ion-select-option value="femenino">Femenino</ion-select-option>
+        <ion-select-option value="masculino">Masculino</ion-select-option>
+        <ion-select-option value="39 tipos de gays">39 tipos de gays</ion-select-option>
+      </ion-select>
+      <app-error-messages [control]="getControl('gender')" label="Este campo"></app-error-messages>
+    </div>
 
-        <ion-item lines="none">
-          <ion-label position="stacked">Confirmar contraseña</ion-label>
-          <ion-input formControlName="password_confirmation" type="password">
-            <ion-input-password-toggle slot="end"></ion-input-password-toggle>
-          </ion-input>
-          <app-error-messages [control]="getControl('password_confirmation')" label="Este campo" messageFormat="Mínimo 8 caracteres de longitud. Debe incluir al menos una mayúscula, una minúscula, un número y un símbolo"></app-error-messages>
-          <small *ngIf="registerForm.errors?.['noMatch'] && registerForm.touched" style="color: var(--ion-color-danger);">Las contraseñas no coinciden</small>
-        </ion-item>
+    <div class="app-field">
+      <label>Correo electrónico</label>
+      <input formControlName="email" type="email" placeholder="ejemplo@gmail.com" autocomplete="email">
+      <app-error-messages [control]="getControl('email')" label="Este campo"></app-error-messages>
+    </div>
 
-        <ion-button type="submit" [disabled]="loading()" size="large" class="btnCustom" expand="block">Registrarse</ion-button>
-      </form>
+    <div class="app-field">
+      <label>Contraseña</label>
+      <ion-input class="app-input" formControlName="password" type="password" placeholder="Crea una contraseña" autocomplete="new-password">
+        <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+      </ion-input>
+      <app-error-messages [control]="getControl('password')" label="Este campo" messageFormat="Mínimo 8 caracteres de longitud. Debe incluir al menos una mayúscula, una minúscula, un número y un símbolo"></app-error-messages>
+    </div>
 
-      <p>¿Ya tienes una cuenta? <a routerLink="/auth/login">Iniciar Sesión</a></p>
-      </ion-item-group>
-    </ion-list>
-  </ion-row>
+    <div class="app-field">
+      <label>Confirmar contraseña</label>
+      <ion-input class="app-input" formControlName="password_confirmation" type="password" placeholder="Repite la contraseña" autocomplete="new-password">
+        <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+      </ion-input>
+      <app-error-messages [control]="getControl('password_confirmation')" label="Este campo" messageFormat="Mínimo 8 caracteres de longitud. Debe incluir al menos una mayúscula, una minúscula, un número y un símbolo"></app-error-messages>
+      <small class="field-hint" *ngIf="registerForm.errors?.['noMatch'] && registerForm.touched">Las contraseñas no coinciden</small>
+    </div>
+
+    <ion-button type="submit" [disabled]="loading()" expand="block" class="app-btn">Registrarse</ion-button>
+    <p class="recaptcha-legal">Este sitio está protegido por reCAPTCHA y se aplican la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de Privacidad</a> y las <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Condiciones del Servicio</a> de Google.</p>
+  </form>
+
+  <p class="app-switch">¿Ya tienes una cuenta? <a routerLink="/auth/login">Iniciar sesión</a></p>
 </ion-content>
-  

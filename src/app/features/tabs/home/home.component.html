@@ -1,41 +1,51 @@
 <ion-header class="ion-no-border" mode="ios">
   <ion-toolbar class="wrapper">
-    <ion-item lines="none">
-      <ion-label>
-        <div>
-          <ion-icon [name]="greetingIcon"></ion-icon>
-          <ion-text>{{ greeting }}</ion-text>
-        </div>
-        @defer (when !userLoading()) {
-          <p>{{ user()?.email || 'user' }}</p>
-        } @placeholder {
-          <p><ion-skeleton-text [animated]="true" style="width: 80%; height: 1.8rem;"></ion-skeleton-text></p>
-        }
-      </ion-label>
-
+    <!-- Saludo -->
+    <div class="greeting-row">
       @defer (when !userLoading()) {
-        <ion-avatar slot="end">
+        <ion-avatar class="user-avatar">
           <img alt="Profile photo" [src]="getIcon()" />
         </ion-avatar>
       } @placeholder {
-        <ion-thumbnail class="iconUser" slot="end">
-          <ion-skeleton-text  [animated]="true"></ion-skeleton-text>
+        <ion-thumbnail class="iconUser">
+          <ion-skeleton-text [animated]="true"></ion-skeleton-text>
         </ion-thumbnail>
       }
-    </ion-item>
-    
-    <ion-searchbar [value]="searchBar()" (input)="searchBar.set($any($event.target).value)" (ionClear)="searchBar.set('')" class="custom-searchbar" debounce="800" inputmode="search" mode="ios" placeholder="Buscar receta"></ion-searchbar>
+
+      <div class="greeting-text">
+        <span class="greeting-small">
+          <ion-icon [name]="greetingIcon"></ion-icon>
+          {{ greeting }}
+        </span>
+        @defer (when !userLoading()) {
+          <h1 class="greeting-name">{{ user()?.user_name || 'user' }}</h1>
+        } @placeholder {
+          <ion-skeleton-text [animated]="true" style="width: 55%; height: 1.4rem; margin: 4px 0 0;"></ion-skeleton-text>
+        }
+      </div>
+    </div>
+
+    <p class="greeting-sub">¿Qué te gustaría cocinar hoy?</p>
+
+    <ion-searchbar [value]="searchBar()" (input)="searchBar.set($any($event.target).value)" (ionClear)="searchBar.set('')" class="app-searchbar" debounce="800" inputmode="search" mode="ios" placeholder="Buscar receta"></ion-searchbar>
+
+    <!-- Filtros rápidos -->
+    <div class="chips-row hide-scrollbar">
+      <button type="button" class="filter-chip" [class.active]="filter() === 'all'" (click)="filter.set('all')">Todas</button>
+      <button type="button" class="filter-chip" [class.active]="filter() === 'top'" (click)="filter.set('top')">Mejor calificadas</button>
+      <button type="button" class="filter-chip" [class.active]="filter() === 'favs'" (click)="filter.set('favs')">Favoritas</button>
+    </div>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="hide-scrollbar">
-   <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+<ion-content class="hide-scrollbar home-content">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  <ion-label class="ion-margin-horizontal">{{ title() }} 🍽️</ion-label>
+  <h2 class="section-title">{{ title() }}</h2>
 
-  <div class="ion-margin">
+  <div class="recipes-wrapper">
     <ion-row>
       <!-- RECIPE CARDS -->
       @defer (when !loading()) {
@@ -45,30 +55,30 @@
           </ion-col>
         } @empty {
           @if (recipes().length === 0) {
-            <div class="ion-text-center ion-padding">
-              <h4>Parece que la cocina está vacía 😔</h4>
+            <div class="ion-text-center ion-padding empty-state">
+              <h4>Parece que la cocina está vacía</h4>
+            </div>
+          }
+          @else if (filter() === 'favs' && !searchBar().trim()) {
+            <div class="ion-text-center ion-padding empty-state">
+              <h4>Aún no tienes favoritas</h4>
+              <p>Toca el corazón de una receta para guardarla aquí.</p>
             </div>
           }
           @else {
-            <div class="ion-text-center ion-padding">
-              <h4>No encontramos coincidencias 🔍</h4>
+            <div class="ion-text-center ion-padding empty-state">
+              <h4>No encontramos coincidencias</h4>
             </div>
           }
         }
       } @placeholder {
         @for (skeleton of skeletons; track $index) {
           <ion-col sizeLg="3" sizeMd="4" sizeSm="6" sizeXl="3" sizeXs="6">
-            <ion-card>
-              <ion-thumbnail>
-                <ion-skeleton-text [animated]="true"></ion-skeleton-text>
-                <ion-item lines="none">
-                  <ion-label>
-                    <ion-skeleton-text [animated]="true" style="width: 80%;"></ion-skeleton-text>
-                    <ion-skeleton-text [animated]="true" style="width: 35%; margin-top: 0.5rem;"></ion-skeleton-text>
-                  </ion-label>
-                </ion-item>
-              </ion-thumbnail>
-            </ion-card>
+            <div class="skeleton-card">
+              <ion-skeleton-text [animated]="true" class="sk-img"></ion-skeleton-text>
+              <ion-skeleton-text [animated]="true" style="width: 75%; height: 0.9rem; margin: 12px 12px 6px;"></ion-skeleton-text>
+              <ion-skeleton-text [animated]="true" style="width: 40%; height: 0.75rem; margin: 0 12px 12px;"></ion-skeleton-text>
+            </div>
           </ion-col>
         }
       }

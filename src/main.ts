@@ -22,16 +22,10 @@ bootstrapApplication(AppComponent, {
   providers: [
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     provideIonicAngular(),
-    provideRouter(routes, withPreloading(PreloadAllModules)), provideServiceWorker('ngsw-worker.js', {
+    provideRouter(routes, withPreloading(PreloadAllModules)), provideServiceWorker('service-worker.js', {
             enabled: !isDevMode(),
             registrationStrategy: 'registerWhenStable:30000'
           }),
     provideHttpClient(withFetch(), withInterceptors([tokenHandlerInterceptor, cacheInterceptor, exitInterceptor])),
   ],
 });
-
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/service-worker.js')
-    .then(reg => console.log('✅ SW Beams registrado'))
-    .catch(err => console.error('❌ Error registrando SW Beams:', err));
-}

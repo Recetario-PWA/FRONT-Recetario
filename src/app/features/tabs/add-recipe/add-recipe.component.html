@@ -1,125 +1,142 @@
 <ion-header class="ion-no-border" mode="ios">
   <ion-toolbar class="wrapper">
-    <ion-item lines="none">
-      @if (isEditMode() === true) {
-        <ion-buttons slot="start">
-          <ion-back-button mode="md" defaultHref="/dashboard/my-recipes" text=""></ion-back-button>
-        </ion-buttons>
-      }
-      <ion-label>
-        <p>{{ pageTitle() }}</p>
-      </ion-label>
-    </ion-item>
+    @if (isEditMode() === true) {
+      <ion-buttons slot="start" class="back-slot">
+        <ion-back-button mode="md" defaultHref="/dashboard/my-recipes" text="" icon="chevron-back-outline" class="soft-back"></ion-back-button>
+      </ion-buttons>
+    }
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">{{ pageTitle() }}</h1>
+        <p class="page-sub">Comparte tu receta con la comunidad</p>
+      </div>
+    </div>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="hide-scrollbar">
-  <ion-list>
-    <form [formGroup]="recipeForm" (ngSubmit)="onSubmit()">
-      @defer (when !loadinInfo()) {
-        <ion-item lines="none" class="ion-margin-bottom">
-          @if (loading()) {
-            <div class="drag-area">
-              <ion-spinner name="dots"></ion-spinner>
-              <ion-text>Cargando foto...</ion-text>
-            </div>
-          } @else if (photo) {
-            <div class="actionPhoto">
-              <div class="photo-area">
-                <ion-img [src]="photo"></ion-img>
-              </div>
-              <ion-button class="btnDelete ion-margin-top" size="medium" (click)="deletePhoto()">
-                <ion-icon slot="start" name="trash-outline"></ion-icon>
-                Eliminar foto
-              </ion-button>
-            </div>
-          } @else {
-            <div class="drag-area">
-              <ion-icon class="photoIcon" name="image-outline"></ion-icon>
-              <ion-text>Agregar foto 🍳</ion-text>
-              <ion-button class="ion-margin-top" size="medium" (click)="takePhoto()">
-                <ion-icon slot="start" name="camera-outline"></ion-icon>
-                Tomar foto
-              </ion-button>
-              <ion-button size="medium" (click)="selectPhoto()">
-                <ion-icon slot="start" name="images-outline"></ion-icon>
-                Seleccionar foto
-              </ion-button>
-              <app-error-messages [control]="getControl('image_path')" [version]="'f'" [label]="'La foto'"></app-error-messages>
-            </div>
-          }
-        </ion-item>
-
-        <ion-item lines="none" class="ion-margin-bottom">
-          <ion-label position="stacked">Nombre de la receta</ion-label>
-          <input formControlName="title" type="text" placeholder="Ej. Pizza casera">
-          <app-error-messages [control]="getControl('title')" [label]="'El campo'"></app-error-messages>
-        </ion-item>
-
-        <ion-item lines="none" class="ion-margin-bottom">
-          <ion-label position="stacked">Porciones</ion-label>
-          <input formControlName="servings" type="number" placeholder="Ej. 1">
-          <app-error-messages [control]="getControl('servings')" [unidad]="'porcion'" [label]="'El campo'"></app-error-messages>          
-        </ion-item>
-
-        <ion-item lines="none" class="ion-margin-bottom">
-          <ion-label position="stacked">Tiempo de preparación</ion-label>
-          <input formControlName="prep_time" type="number" placeholder="Ej. 15min">
-          <app-error-messages [control]="getControl('prep_time')" [unidad]="'minuto'" [label]="'El campo'"></app-error-messages>
-        </ion-item>
-
-        <ion-item lines="none" class="ion-margin-bottom">
-          <ion-label position="stacked">Ingredientes</ion-label>
-          <!--<ion-textarea placeholder="Enter text"></ion-textarea>-->
-          <textarea formControlName="ingredients" autocapitalize="on" wrap="hard" minlength="20" maxlength="1000" spellcheck="true" rows="8" placeholder="Se recomienda separar los ingredientes con comas (,) para optimizar el formato de visualización"></textarea>
-          <app-error-messages [control]="getControl('ingredients')" [label]="'El campo'"></app-error-messages>
-        </ion-item>
-
-        <ion-item lines="none" class="ion-margin-bottom">
-          <ion-label position="stacked">Instrucciones</ion-label>
-          <!--<ion-textarea placeholder="Enter text"></ion-textarea>-->
-          <textarea formControlName="instructions" autocapitalize="on" wrap="hard" minlength="20" maxlength="1000" spellcheck="true" rows="8" placeholder="Se recomienda separar las instrucciones con puntos (.) para optimizar el formato de visualización"></textarea>
-          <app-error-messages [control]="getControl('instructions')" [label]="'El campo'"></app-error-messages>
-        </ion-item>
-
-        <ion-button type="submit" [disabled]="sendingInfo()" size="large" class="ion-margin-horizontal btnCustom" expand="block">{{ btnText() }}</ion-button>
-      } @placeholder {
-        <ion-item lines="none" class="ion-margin-bottom">
+<ion-content class="hide-scrollbar form-content">
+  <form [formGroup]="recipeForm" (ngSubmit)="onSubmit()" class="recipe-form">
+    @defer (when !loadinInfo()) {
+      <!-- Foto -->
+      <section class="card photo-card">
+        @if (loading()) {
           <div class="drag-area">
             <ion-spinner name="dots"></ion-spinner>
             <ion-text>Cargando foto...</ion-text>
           </div>
-        </ion-item>
+        } @else if (photo) {
+          <div class="actionPhoto">
+            <div class="photo-area">
+              <ion-img [src]="photo"></ion-img>
+            </div>
+            <ion-button class="btnDelete" size="medium" (click)="deletePhoto()">
+              <ion-icon slot="start" name="trash-outline"></ion-icon>
+              Eliminar foto
+            </ion-button>
+          </div>
+        } @else {
+          <div class="drag-area photo-empty">
+            <div class="photo-bubble">
+              <ion-icon class="photoIcon" name="image-outline"></ion-icon>
+            </div>
+            <span class="photo-title">Agrega una foto</span>
+            <span class="photo-hint">Una buena foto hace que tu receta destaque</span>
+            <div class="photo-actions">
+              <ion-button size="medium" class="photo-btn primary" (click)="takePhoto()">
+                <ion-icon slot="start" name="camera-outline"></ion-icon>
+                Tomar foto
+              </ion-button>
+              <ion-button size="medium" class="photo-btn soft" (click)="selectPhoto()">
+                <ion-icon slot="start" name="images-outline"></ion-icon>
+                Galería
+              </ion-button>
+            </div>
+            <app-error-messages [control]="getControl('image_path')" [version]="'f'" [label]="'La foto'"></app-error-messages>
+          </div>
+        }
+      </section>
 
-        <ion-item lines="none" class="ion-margin-bottom">
-          <ion-label position="stacked">Nombre de la receta</ion-label>
-          <ion-skeleton-text [animated]="true" style="width: 100%; height: 42px; border-radius: 8px;"></ion-skeleton-text>
-        </ion-item>
+      <!-- Datos generales -->
+      <section class="card">
+        <h2 class="card-title">Datos generales</h2>
 
-        <ion-item lines="none" class="ion-margin-bottom">
-          <ion-label position="stacked">Porciones</ion-label>
-          <ion-skeleton-text [animated]="true" style="width: 100%; height: 42px; border-radius: 8px;"></ion-skeleton-text>
-        </ion-item>
+        <div class="field">
+          <label>Nombre de la receta</label>
+          <input formControlName="title" type="text" placeholder="Ej. Pizza casera">
+          <app-error-messages [control]="getControl('title')" [label]="'El campo'"></app-error-messages>
+        </div>
 
-        <ion-item lines="none" class="ion-margin-bottom">
-          <ion-label position="stacked">Tiempo de preparación</ion-label>
-          <ion-skeleton-text [animated]="true" style="width: 100%; height: 42px; border-radius: 8px;"></ion-skeleton-text>
-        </ion-item>
+        <div class="field-row">
+          <div class="field">
+            <label>Porciones</label>
+            <input formControlName="servings" type="number" placeholder="Ej. 4">
+            <app-error-messages [control]="getControl('servings')" [unidad]="'porcion'" [label]="'El campo'"></app-error-messages>
+          </div>
 
-        <ion-item lines="none" class="ion-margin-bottom">
-          <ion-label position="stacked">Ingredientes</ion-label>
-          <!--<ion-textarea placeholder="Enter text"></ion-textarea>-->
-          <ion-skeleton-text [animated]="true" style="width: 100%; height: 42px; border-radius: 8px;"></ion-skeleton-text>
-        </ion-item>
+          <div class="field">
+            <label>Tiempo (min)</label>
+            <input formControlName="prep_time" type="number" placeholder="Ej. 15">
+            <app-error-messages [control]="getControl('prep_time')" [unidad]="'minuto'" [label]="'El campo'"></app-error-messages>
+          </div>
+        </div>
+      </section>
 
-        <ion-item lines="none" class="ion-margin-bottom">
-          <ion-label position="stacked">Instrucciones</ion-label>
-          <!--<ion-textarea placeholder="Enter text"></ion-textarea>-->
-          <ion-skeleton-text [animated]="true" style="width: 100%; height: 42px; border-radius: 8px;"></ion-skeleton-text>
-        </ion-item>
+      <!-- Ingredientes -->
+      <section class="card">
+        <h2 class="card-title">Ingredientes</h2>
+        <div class="field">
+          <textarea formControlName="ingredients" autocapitalize="on" wrap="hard" minlength="20" maxlength="1000" spellcheck="true" rows="7" placeholder="Separa los ingredientes con comas (,) para que se vean mejor"></textarea>
+          <app-error-messages [control]="getControl('ingredients')" [label]="'El campo'"></app-error-messages>
+        </div>
+      </section>
 
-        <ion-button type="button" [disabled]="true" size="large" class="ion-margin-horizontal btnCustom" expand="block">{{ btnText() }}</ion-button>
-      }
-    </form>
-  </ion-list>
+      <!-- Preparación -->
+      <section class="card">
+        <h2 class="card-title">Preparación</h2>
+        <div class="field">
+          <textarea formControlName="instructions" autocapitalize="on" wrap="hard" minlength="20" maxlength="1000" spellcheck="true" rows="7" placeholder="Separa los pasos con puntos (.) para que se vean mejor"></textarea>
+          <app-error-messages [control]="getControl('instructions')" [label]="'El campo'"></app-error-messages>
+        </div>
+      </section>
+
+      <ion-button type="submit" [disabled]="sendingInfo()" size="large" class="btnCustom" expand="block">{{ btnText() }}</ion-button>
+    } @placeholder {
+      <section class="card photo-card">
+        <div class="drag-area">
+          <ion-spinner name="dots"></ion-spinner>
+          <ion-text>Cargando foto...</ion-text>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Datos generales</h2>
+        <div class="field">
+          <label>Nombre de la receta</label>
+          <ion-skeleton-text [animated]="true" class="sk-input"></ion-skeleton-text>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Porciones</label>
+            <ion-skeleton-text [animated]="true" class="sk-input"></ion-skeleton-text>
+          </div>
+          <div class="field">
+            <label>Tiempo (min)</label>
+            <ion-skeleton-text [animated]="true" class="sk-input"></ion-skeleton-text>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Ingredientes</h2>
+        <ion-skeleton-text [animated]="true" class="sk-input tall"></ion-skeleton-text>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Preparación</h2>
+        <ion-skeleton-text [animated]="true" class="sk-input tall"></ion-skeleton-text>
+      </section>
+
+      <ion-button type="button" [disabled]="true" size="large" class="btnCustom" expand="block">{{ btnText() }}</ion-button>
+    }
+  </form>
 </ion-content>

@@ -1,84 +1,26 @@
-ion-content.ios {
-  ion-header {
-    --ion-safe-area-top: 20px;
-
-    ion-toolbar {
-      --padding-top: 0;
-      --padding-bottom: 1rem;
-    }
-  }
-}
-
-ion-content {
-  --background-color: white;
-  ion-toolbar {
-    --background: transparent;
-  }
-  ion-grid {
-    ion-label,
-    p {
-      font-size: 1.8rem;
-      font-weight: bold;
-      letter-spacing: 0.8px;
-    }
-
-    h4 {
-      font-size: 0.75rem;
-      color: var(--secondary-text);
-      margin-top: 0.6rem;
-    }
+/* Estilos base compartidos en src/global.scss */
+.otp-card {
+  ion-input-otp.app-otp {
+    --background: var(--app-field);
+    --color: var(--app-text);
+    --border-color: transparent;
+    --separator-color: var(--app-border);
+    --highlight-color-focused: var(--ion-color-primary);
+    --border-radius: 14px;
+    --min-width: 40px;
+    --height: 52px;
+    width: 100%;
+    max-width: 100%;
+    font-size: 1.15rem;
+    justify-content: center;
+    gap: 0;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
   }
 
-  ion-row {
-    background: transparent;
-    display: block;
-    ion-list {
-      ion-list-header {
-        ion-label {
-          font-weight: bold;
-          font-size: 1.8em;
-        }
-      }
-      ion-input-otp {
-        --background: var(--ion-color-light);
-        //--border-radius: 8px;
-        border: none !important;
-        outline: none !important;
-        box-shadow: none !important;
-        font-size: 1rem;
-        --separator-color: #c0c9ee;
-        --highlight-color-focused: var(--ion-color-primary);
-      }
-      .input-otp-fill-outline {
-        --border-color: var(--ion-color-light);
-        --color: var(--text-principal);
-      }
-      ion-text {
-        font-size: 1rem;
-      }
-      .error {
-        font-size: 0.75em !important;
-      }
-
-      .login-btn {
-        margin-top: 1.75rem;
-        font-size: 1rem;
-        font-weight: 600;
-        text-transform: none;
-        color: white;
-      }
-
-      p {
-        margin-top: 1.3rem;
-        text-align: center;
-        margin-bottom: 1rem;
-        color: var(--text-principal);
-      }
-
-      p a {
-        text-decoration: none;
-        font-weight: 600;
-      }
-    }
+  .input-otp-fill-outline {
+    --border-color: transparent;
+    --color: var(--app-text);
   }
 }

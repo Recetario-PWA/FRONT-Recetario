@@ -1,18 +1,19 @@
-<ion-header class="ion-no-border" mode="ios">
-  <ion-toolbar class="wrapper">
-    <ion-item lines="none">
-      <ion-buttons slot="start">
-        <ion-back-button mode="md" defaultHref="/tabs/dashboard" text=""></ion-back-button>
-      </ion-buttons>
-      <ion-label>
-        <p>Editar perfil</p>
-      </ion-label>
-    </ion-item>
+<ion-header class="ion-no-border app-header" mode="ios">
+  <ion-toolbar>
+    <ion-buttons slot="start" class="app-back-slot">
+      <ion-back-button mode="md" defaultHref="/tabs/dashboard" text="" icon="chevron-back-outline" class="soft-back"></ion-back-button>
+    </ion-buttons>
+    <div class="app-page-head">
+      <div>
+        <h1 class="app-page-title">Editar perfil</h1>
+        <p class="app-page-sub">Actualiza tus datos personales</p>
+      </div>
+    </div>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="hide-scrollbar ion-padding">
- <div class="profile-container">
+<ion-content class="hide-scrollbar app-page">
+  <div class="profile-container">
     @defer (when !loadingUser()) {
       <div class="profile-photo-wrapper">
         <img [src]="getIcon()" alt="Profile Photo" class="profile-photo" />
@@ -24,115 +25,100 @@
     }
   </div>
 
-  <ion-list>
-    <form [formGroup]="updateInfoForm">
-      @defer (when !loadingUser()) {
-        <ion-item>
-          <ion-label position="stacked">Nombre(s)</ion-label>
+  <form [formGroup]="updateInfoForm">
+    @defer (when !loadingUser()) {
+      <section class="app-card">
+        <h2 class="app-card-title">Datos personales</h2>
+
+        <div class="app-field">
+          <label>Nombre(s)</label>
           <input formControlName="name" type="text" placeholder="Ej. Tyler">
           <app-error-messages [control]="getControl(updateInfoForm, 'name')" label="Este campo" messageFormat="No debe incluir números o símbolos"></app-error-messages>
-        </ion-item>
+        </div>
 
-        <ion-item>
-          <ion-label position="stacked">Apellidos(s)</ion-label>
+        <div class="app-field">
+          <label>Apellido(s)</label>
           <input formControlName="last_name" type="text" placeholder="Ej. Joseph">
           <app-error-messages [control]="getControl(updateInfoForm, 'last_name')" label="Este campo" messageFormat="No debe incluir números o símbolos"></app-error-messages>
-        </ion-item>
+        </div>
 
-        <ion-item>
-          <ion-label position="stacked">Username</ion-label>
+        <div class="app-field">
+          <label>Username</label>
           <input formControlName="user_name" type="text" placeholder="tylerrjoseph">
           <app-error-messages [control]="getControl(updateInfoForm, 'user_name')" label="Este campo"></app-error-messages>
-        </ion-item>
+        </div>
 
-        <ion-item>
-          <ion-label position="stacked">Género</ion-label>
-          <ion-select formControlName="gender" mode="md" aria-label="Genero" interface="popover" placeholder="Seleccionar">
+        <div class="app-field">
+          <label>Género</label>
+          <ion-select class="app-input" formControlName="gender" mode="md" aria-label="Genero" interface="popover" placeholder="Seleccionar">
             <ion-select-option value="femenino">Femenino</ion-select-option>
             <ion-select-option value="masculino">Masculino</ion-select-option>
-            <ion-select-option value="39 tipos de gays">39 tipos de gays🏳️‍🌈</ion-select-option>
+            <ion-select-option value="39 tipos de gays">39 tipos de gays</ion-select-option>
           </ion-select>
           <app-error-messages [control]="getControl(updateInfoForm, 'gender')" label="Este campo"></app-error-messages>
-        </ion-item>
+        </div>
 
-        <ion-item>
-          <ion-label position="stacked">Correo electronico</ion-label>
+        <div class="app-field">
+          <label>Correo electrónico</label>
           <input formControlName="email" type="email" placeholder="ejemplo@gmail.com">
           <app-error-messages [control]="getControl(updateInfoForm, 'email')" label="Este campo"></app-error-messages>
-        </ion-item>
-        
-        <div class="actions">
-          <ion-button size="large" class="btnCustom" id="open-modal" expand="block">Cambiar Contraseña</ion-button>
-          <ion-button size="large" type="button" (click)="confirmAlert()" class="btnCustom" expand="block">Guardar cambios</ion-button>
         </div>
-      } @placeholder {
-        <ion-item>
-          <ion-label position="stacked">Nombre(s)</ion-label>
-          <ion-skeleton-text [animated]="true" style="width: 100%; height: 42px; border-radius: 8px;"></ion-skeleton-text>
-        </ion-item>
+      </section>
 
-        <ion-item>
-          <ion-label position="stacked">Apellidos(s)</ion-label>
-          <ion-skeleton-text [animated]="true" style="width: 100%; height: 42px; border-radius: 8px;"></ion-skeleton-text>
-        </ion-item>
+      <div class="actions">
+        <ion-button type="button" (click)="confirmAlert()" class="app-btn" expand="block">Guardar cambios</ion-button>
+        <ion-button class="app-btn outline" id="open-modal" expand="block">Cambiar contraseña</ion-button>
+      </div>
+    } @placeholder {
+      <section class="app-card">
+        <h2 class="app-card-title">Datos personales</h2>
+        @for (label of ['Nombre(s)', 'Apellido(s)', 'Username', 'Género', 'Correo electrónico']; track label) {
+          <div class="app-field">
+            <label>{{ label }}</label>
+            <ion-skeleton-text [animated]="true" class="sk-input"></ion-skeleton-text>
+          </div>
+        }
+      </section>
 
-        <ion-item>
-          <ion-label position="stacked">Username</ion-label>
-          <ion-skeleton-text [animated]="true" style="width: 100%; height: 42px; border-radius: 8px;"></ion-skeleton-text>
-        </ion-item>
+      <div class="actions">
+        <ion-button class="app-btn" [disabled]="true" expand="block">Guardar cambios</ion-button>
+        <ion-button class="app-btn outline" [disabled]="true" expand="block">Cambiar contraseña</ion-button>
+      </div>
+    }
+  </form>
 
-        <ion-item>
-          <ion-label position="stacked">Género</ion-label>
-          <ion-skeleton-text [animated]="true" style="width: 100%; height: 42px; border-radius: 8px;"></ion-skeleton-text>
-        </ion-item>
+  <ion-modal #modal trigger="open-modal" (ionModalDidDismiss)="onPasswordModalClose()">
+    <ng-template>
+      <ion-content class="password-modal">
+        <ion-toolbar>
+          <ion-title>Cambiar contraseña</ion-title>
+          <ion-buttons slot="end">
+            <ion-button color="light" (click)="modal.dismiss()">
+              <ion-icon class="iconXl" name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
 
-        <ion-item>
-          <ion-label position="stacked">Correo electronico</ion-label>
-          <ion-skeleton-text [animated]="true" style="width: 100%; height: 42px; border-radius: 8px;"></ion-skeleton-text>
-        </ion-item>
-        
-        <div class="actions">
-          <ion-button size="large" class="btnCustom" [disabled]="true" expand="block">Cambiar Contraseña</ion-button>
-          <ion-button size="large" type="button" [disabled]="true" class="btnCustom" expand="block">Guardar cambios</ion-button>
-        </div>
-      }
-    </form>
+        <form [formGroup]="changePasswordForm" class="modal-form">
+          <div class="app-field">
+            <label>Contraseña nueva</label>
+            <ion-input class="app-input" autocomplete="off" autocorrect="off" spellcheck="false" formControlName="password" type="password" placeholder="Nueva contraseña">
+              <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+            </ion-input>
+            <app-error-messages [control]="getControl(changePasswordForm, 'password')" label="Este campo"></app-error-messages>
+          </div>
 
-    <ion-modal #modal trigger="open-modal" (ionModalDidDismiss)="onPasswordModalClose()" >
-      <ng-template>
-        <ion-content>
-          <ion-toolbar>
-            <ion-title>Cambiar Contraseña</ion-title>
-            <ion-buttons slot="end">
-              <ion-button color="light" (click)="modal.dismiss()">
-                <ion-icon class="iconXl" name="close-outline"></ion-icon>
-              </ion-button>
-            </ion-buttons>
-          </ion-toolbar>
-          <ion-list>
-            <form [formGroup]="changePasswordForm">
-              <ion-item class="ion-margin-top ion-margin-horizontal ion-margin-bottom">
-                <ion-label position="stacked">Contraseña nueva</ion-label>
-                <ion-input autocomplete="off" autocorrect="off" spellcheck="false" formControlName="password" type="password">
-                  <ion-input-password-toggle slot="end"></ion-input-password-toggle>
-                </ion-input>
-                <app-error-messages [control]="getControl(changePasswordForm, 'password')" label="Este campo"></app-error-messages>
-              </ion-item>
-              <ion-item class="ion-margin-horizontal ion-margin-bottom">
-                <ion-label position="stacked">Confirmar contraseña</ion-label>
-                <ion-input autocomplete="off" autocorrect="off" spellcheck="false" formControlName="password_confirmation" type="password">
-                  <ion-input-password-toggle slot="end"></ion-input-password-toggle>
-                </ion-input>
-                <app-error-messages [control]="getControl(changePasswordForm, 'password_confirmation')" label="Este campo"></app-error-messages>
-              </ion-item>
+          <div class="app-field">
+            <label>Confirmar contraseña</label>
+            <ion-input class="app-input" autocomplete="off" autocorrect="off" spellcheck="false" formControlName="password_confirmation" type="password" placeholder="Repite la contraseña">
+              <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+            </ion-input>
+            <app-error-messages [control]="getControl(changePasswordForm, 'password_confirmation')" label="Este campo"></app-error-messages>
+          </div>
 
-              <div class="ion-text-center ion-padding-top">
-                <ion-button size="large" type="button" (click)="confirmPasswordAlert()" class="btnCustom">Actualizar contraseña</ion-button>
-              </div>
-            </form>
-          </ion-list>
-        </ion-content>
-      </ng-template>
+          <ion-button size="large" type="button" (click)="confirmPasswordAlert()" class="app-btn" expand="block">Actualizar contraseña</ion-button>
+        </form>
+      </ion-content>
+    </ng-template>
   </ion-modal>
-  </ion-list>
 </ion-content>

@@ -1,24 +1,16 @@
-/*
- * App Global CSS
- * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
- */
-
-@import url("https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300..800&display=swap");
 
 :root {
+  --app-font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ion-font-family: var(--app-font);
+
   --ion-background-color: #ffffff;
   --ion-background-color-rgb: 255, 255, 255;
 
   --ion-color-primary: #a2aadb;
   --ion-color-primary-rgb: 162, 170, 219;
-  --ion-color-primary-contrast: #000000;
-  --ion-color-primary-contrast-rgb: 0, 0, 0;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
   --ion-color-primary-shade: #8f96c1;
   --ion-color-primary-tint: #abb3df;
 
@@ -26,19 +18,66 @@
 
   --ion-color-danger: #A53F3F;
 
-  --text-principal: #2b2d2f;
-  --secondary-text: #6b6f73;
-  --input-color: #f1f4f6;
+  --app-bg: #eef0f7;
+  --app-surface: #ffffff;
+  --app-field: #f1f2f8;
+  --app-hero: #e4e7f4;
+  --app-text: #1f2033;
+  --app-muted: #6b6f73;
+  --app-border: rgba(0, 0, 0, 0.07);
+  --app-shadow: 0 4px 16px rgba(60, 64, 110, 0.08);
+  --app-on-primary: #ffffff;
+
+  --text-principal: var(--app-text);
+  --principal-text: var(--app-text);
+  --text-primary: var(--app-text);
+  --secondary-text: var(--app-muted);
+  --input-color: var(--app-field);
+}
+
+html.ion-palette-dark,
+html.ion-palette-dark.ios,
+html.ion-palette-dark.md {
+  --app-bg: #0e0e13;
+  --app-surface: #1a1a22;
+  --app-field: #262633;
+  --app-hero: #1d1d2b;
+  --app-text: #ececf4;
+  --app-muted: #9a9db0;
+  --app-border: rgba(255, 255, 255, 0.08);
+  --app-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --app-on-primary: #ffffff;
+
+  --ion-background-color: #0e0e13;
+  --ion-background-color-rgb: 14, 14, 19;
+  --ion-text-color: #ececf4;
+  --ion-text-color-rgb: 236, 236, 244;
+
+  --ion-color-primary: #a2aadb;
+  --ion-color-primary-rgb: 162, 170, 219;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-shade: #b5bbe3;
+  --ion-color-primary-tint: #8f96c1;
+
+  --ion-color-light: #262633;
+  --ion-color-light-rgb: 38, 38, 51;
+  --ion-color-light-contrast: #ececf4;
+  --ion-color-medium: #9a9db0;
+  --ion-item-background: #1a1a22;
+  --ion-card-background: #1a1a22;
+  --ion-toolbar-background: #0e0e13;
+  --ion-tab-bar-background: #1a1a22;
+  color-scheme: dark;
 }
 
 * {
-  font-family: "Quicksand", sans-serif;
+  font-family: var(--app-font);
   font-weight: 400;
 }
 
 ion-item,
 ion-label {
-  --font-family: "Quicksand", sans-serif;
+  --font-family: var(--app-font);
 }
 
 ion-toast {
@@ -53,29 +92,598 @@ ion-toast {
   white-space: pre-line !important; 
 }
 
-/* Core CSS required for Ionic components to work properly */
 @import "@ionic/angular/css/core.css";
 
-/* Basic CSS for apps built with Ionic */
 @import "@ionic/angular/css/normalize.css";
 @import "@ionic/angular/css/structure.css";
 @import "@ionic/angular/css/typography.css";
 @import "@ionic/angular/css/display.css";
 
-/* Optional CSS utils that can be commented out */
 @import "@ionic/angular/css/padding.css";
 @import "@ionic/angular/css/float-elements.css";
 @import "@ionic/angular/css/text-alignment.css";
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
+@import "@ionic/angular/css/palettes/dark.class.css";
 
-/* @import "@ionic/angular/css/palettes/dark.always.css"; 
-  @import "@ionic/angular/css/palettes/dark.class.css";
-  @import "@ionic/angular/css/palettes/dark.system.css"; */
+.grecaptcha-badge {
+  visibility: hidden !important;
+}
+
+.recaptcha-legal {
+  margin: 12px 16px 0;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--ion-color-medium);
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+}
+
+ion-content.auth-content {
+  --background: var(--app-bg);
+  --padding-bottom: 32px;
+
+  ion-toolbar {
+    --background: transparent;
+    --border-width: 0;
+  }
+}
+
+/* Botón de volver: solo el icono, sin caja ni sombra */
+ion-back-button.soft-back {
+  --background: transparent;
+  --background-hover: transparent;
+  --background-activated: transparent;
+  --background-focused: transparent;
+  --color: var(--app-text);
+  --ripple-color: transparent;
+  --box-shadow: none;
+  --padding-start: 0;
+  --padding-end: 0;
+  --icon-margin-end: 0;
+  --icon-margin-start: 0;
+  --icon-font-size: 28px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+ion-back-button.soft-back::part(icon) {
+  --ionicon-stroke-width: 40px;
+}
+/* Hero: insignia + título + subtítulo */
+.app-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 8px 28px 24px;
+
+  .app-badge {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    background: var(--ion-color-primary);
+    color: var(--app-on-primary);
+    box-shadow: 0 10px 24px rgba(137, 138, 196, 0.45);
+
+    ion-icon {
+      font-size: 1.9rem;
+      --ionicon-stroke-width: 2rem;
+    }
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--app-text);
+  }
+
+  p {
+    margin: 8px 0 0;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: var(--app-muted);
+    max-width: 340px;
+  }
+
+  p strong {
+    color: var(--app-text);
+    font-weight: 600;
+  }
+}
+
+/* Tarjeta contenedora de formulario */
+.app-card {
+  margin: 0 16px 16px;
+  padding: 20px 16px;
+  background: var(--app-surface);
+  border-radius: 24px;
+  box-shadow: var(--app-shadow);
+
+  .app-card-title {
+    margin: 0 0 14px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--app-text);
+  }
+}
+
+/* Campo: etiqueta arriba + caja con separación entre campos */
+.app-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+
+  & + .app-field,
+  & + .app-field-row,
+  .app-field-row + & {
+    margin-top: 16px;
+  }
+
+  > label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--app-muted);
+  }
+
+  small.field-hint {
+    color: var(--ion-color-danger);
+  }
+}
+
+.app-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 12px;
+
+  > .app-field {
+    margin: 0 !important;
+  }
+}
+
+/* Cajas de entrada */
+.app-field input:not(.native-input),
+.app-field textarea:not(.native-textarea),
+input.app-input,
+textarea.app-input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1.5px solid transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 14px;
+  background: var(--app-field) !important;
+  color: var(--app-text);
+  font-family: var(--app-font);
+  font-size: 1rem;
+  transition: border-color 0.2s ease, background 0.2s ease;
+
+  &::placeholder {
+    color: var(--app-muted);
+    opacity: 0.7;
+  }
+
+  &:focus {
+    border-color: var(--ion-color-primary) !important;
+    background: var(--app-surface) !important;
+  }
+}
+
+.app-field textarea {
+  resize: none;
+  line-height: 1.5;
+}
+
+ion-input.app-input {
+  --background: var(--app-field);
+  --color: var(--app-text);
+  --placeholder-color: var(--app-muted);
+  --border-radius: 14px;
+  --padding-start: 16px;
+  --padding-end: 12px;
+  min-height: 52px;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  background: var(--app-field);
+  transition: border-color 0.2s ease;
+
+  &.has-focus {
+    border-color: var(--ion-color-primary);
+  }
+}
+
+ion-select.app-input {
+  --padding-start: 16px;
+  --padding-end: 12px;
+  --placeholder-color: var(--app-muted);
+  --placeholder-opacity: 0.8;
+  min-height: 52px;
+  color: var(--app-text);
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  background: var(--app-field);
+
+  &.select-expanded {
+    border-color: var(--ion-color-primary);
+  }
+}
+
+/* Botones */
+ion-button.app-btn {
+  --background: var(--ion-color-primary);
+  --color: var(--app-on-primary);
+  --border-radius: 16px;
+  --box-shadow: 0 6px 16px rgba(137, 138, 196, 0.4);
+  margin: 20px 0 0;
+  min-height: 54px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+
+  &.outline {
+    --background: transparent;
+    --color: var(--ion-color-primary);
+    --box-shadow: none;
+    --border-color: var(--ion-color-primary);
+    --border-width: 1.5px;
+    --border-style: solid;
+  }
+
+  &.danger-soft {
+    --background: rgba(165, 63, 63, 0.12);
+    --color: var(--ion-color-danger);
+    --box-shadow: none;
+  }
+}
+
+/* Enlaces secundarios */
+.app-link {
+  color: var(--ion-color-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.app-forgot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.app-switch {
+  margin: 8px 24px 0;
+  text-align: center;
+  font-size: 0.95rem;
+  color: var(--app-muted);
+
+  a {
+    color: var(--ion-color-primary);
+    font-weight: 700;
+    text-decoration: none;
+  }
+}
+/* Encabezado de páginas internas (título + subtítulo + volver) */
+ion-header.app-header {
+  --background: var(--app-surface);
+
+  ion-toolbar {
+    --background: var(--app-surface);
+    --border-width: 0;
+    --padding-start: 16px;
+    --padding-end: 16px;
+    --padding-bottom: 8px;
+  }
+}
+
+/* Flecha de volver: arriba a la izquierda, fuera del flujo; el título queda debajo, alineado al margen */
+.app-back-slot {
+  position: absolute;
+  top: calc(var(--ion-safe-area-top, 0px) + 10px);
+  left: 6px;
+  margin: 0;
+  z-index: 2;
+}
+
+.app-back-slot ~ .app-page-head {
+  margin-top: calc(var(--ion-safe-area-top, 0px) + 10px);
+  min-height: 44px;
+  padding-left: 40px;
+
+  .app-page-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .app-page-sub {
+    display: none;
+  }
+}
+
+.app-page-head {
+  display: flex;
+  align-items: center;
+  margin-top: calc(var(--ion-safe-area-top, 0px) + 20px);
+
+  .app-page-title {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--app-text);
+  }
+
+  .app-page-sub {
+    margin: 4px 0 0;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--ion-color-primary-shade, var(--ion-color-primary));
+  }
+}
+
+ion-content.app-page {
+  --background: var(--app-bg);
+  --padding-bottom: 70px;
+}
+/* =====================================================================
+   Sistema unificado de pantallas (claro / oscuro)
+   ===================================================================== */
+
+/* Todas las páginas parten del mismo fondo; cada una puede sobrescribirlo */
+ion-content {
+  --background: var(--app-bg);
+  --color: var(--app-text);
+}
+
+/* Barra de tabs: sombra sutil para que se distinga del fondo (no cambia su forma) */
+ion-tab-bar {
+  /* Sin sombra: oscurecía el fondo alrededor del botón central y el hueco se veía de otro color */
+  box-shadow: none;
+}
+
+/* Sin scrollbar visible en ninguna pantalla */
+html, body, ion-content, .hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar, body::-webkit-scrollbar, .hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+ion-content::part(scroll) {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+ion-content::part(scroll)::-webkit-scrollbar {
+  display: none;
+}
+
+/* Buscador */
+ion-searchbar.app-searchbar {
+  --background: var(--app-field);
+  --color: var(--app-text);
+  --placeholder-color: var(--app-muted);
+  --icon-color: var(--app-muted);
+  --border-radius: 16px;
+  --box-shadow: none;
+  --cancel-button-color: var(--app-muted);
+  padding: 8px 0 4px;
+  padding-inline: 0;
+  height: 56px;
+  transition: all 0.2s ease;
+
+  /* Resalta al enfocar para escribir */
+  &.searchbar-has-focus {
+    --background: var(--app-surface);
+    --icon-color: var(--ion-color-primary);
+    --box-shadow: inset 0 0 0 2px var(--ion-color-primary);
+  }
+}
+/* Cuadrícula de recetas */
+.app-grid {
+  margin: 8px 12px 0;
+}
+
+/* Skeleton de tarjeta de receta */
+.skeleton-card {
+  margin: 0.3rem 0;
+  border-radius: 20px;
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow);
+  overflow: hidden;
+
+  .sk-img {
+    width: 100%;
+    height: 9.5rem;
+    margin: 0;
+    --border-radius: 0;
+  }
+
+  ion-skeleton-text {
+    --border-radius: 8px;
+  }
+}
+
+/* Estados vacíos */
+.app-empty {
+  width: 100%;
+  padding: 40px 24px;
+  text-align: center;
+
+  h3,
+  h4 {
+    margin: 0 0 6px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--app-text);
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--app-muted);
+  }
+}
+
+/* Lista en tarjeta (notificaciones, comentarios) */
+ion-list.app-list {
+  margin: 8px 16px 16px;
+  padding: 4px 0;
+  background: var(--app-surface);
+  border-radius: 20px;
+  box-shadow: var(--app-shadow);
+  overflow: hidden;
+
+  ion-item {
+    --background: transparent;
+    --padding-start: 14px;
+    --inner-padding-end: 14px;
+    --border-color: var(--app-border);
+    --color: var(--app-text);
+
+    &.unread {
+      --background: rgba(162, 170, 219, 0.16);
+    }
+  }
+
+  ion-item-sliding ion-item {
+    --background: var(--app-surface);
+  }
+
+  /* Sin línea divisoria después del último elemento */
+  > ion-item:last-child,
+  > ion-item-sliding:last-child ion-item {
+    --border-width: 0;
+    --inner-border-width: 0;
+  }
+
+  ion-list-header {
+    min-height: 0;
+    padding: 12px 14px 0;
+
+    ion-label {
+      margin: 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--app-muted);
+    }
+  }
+}
+
+/* Alertas, popovers y action sheets con las mismas esquinas */
+ion-alert {
+  --border-radius: 20px;
+}
+
+ion-popover {
+  --border-radius: 16px;
+}
+
+ion-action-sheet {
+  --border-radius: 24px;
+}
+/* Variante: cada elemento de la lista es su propia tarjeta, con espacio entre ellas */
+ion-list.app-list.cards {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+
+  > ion-item,
+  > ion-item-sliding {
+    display: block;
+    margin: 0 0 12px;
+    border-radius: 20px;
+    background: var(--app-surface);
+    box-shadow: var(--app-shadow);
+    overflow: hidden;
+  }
+
+  > ion-item {
+    --border-width: 0;
+    --inner-border-width: 0;
+    --background: var(--app-surface);
+  }
+
+  > ion-item.unread {
+    --background: color-mix(in srgb, var(--ion-color-primary) 16%, var(--app-surface));
+  }
+
+  > ion-item-sliding ion-item {
+    --border-width: 0;
+    --inner-border-width: 0;
+  }
+
+  > ion-list-header {
+    padding: 8px 4px 8px;
+  }
+}
+/* Estados de validación de Ionic (verde/rojo por defecto): se usa el color principal y sin línea inferior,
+   porque los campos ya resaltan con su propio borde al enfocarlos */
+ion-input.app-input,
+ion-select.app-input,
+ion-textarea {
+  --highlight-height: 0;
+  --highlight-color-focused: var(--ion-color-primary);
+  --highlight-color-valid: var(--ion-color-primary);
+  --highlight-color-invalid: var(--ion-color-danger);
+}
+
+ion-select.app-input::part(icon) {
+  color: var(--ion-color-primary);
+  opacity: 1;
+}
+
+ion-select.app-input.ion-invalid.ion-touched,
+ion-input.app-input.ion-invalid.ion-touched {
+  border-color: var(--ion-color-danger);
+}
+/* El input nativo dentro de ion-input no debe dibujar su propia caja */
+ion-input.app-input input.native-input {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  min-height: 0;
+}
+/* Autocompletado del navegador: conserva el fondo y el texto del tema (sin el azul/gris por defecto) */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+ion-input.app-input input.native-input:-webkit-autofill,
+ion-input.app-input input.native-input:-webkit-autofill:hover,
+ion-input.app-input input.native-input:-webkit-autofill:focus,
+.app-field input:not(.native-input):-webkit-autofill,
+.app-field input:not(.native-input):-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--app-text) !important;
+  caret-color: var(--app-text) !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--app-field) inset !important;
+  box-shadow: 0 0 0 1000px var(--app-field) inset !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+input:autofill,
+ion-input.app-input input.native-input:autofill {
+  -webkit-text-fill-color: var(--app-text) !important;
+  box-shadow: 0 0 0 1000px var(--app-field) inset !important;
+}

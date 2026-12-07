@@ -1,67 +1,71 @@
-<ion-header class="ion-no-border" mode="ios">
-  <ion-toolbar class="wrapper">
-    <ion-item lines="none">
-    <!-- <ion-buttons slot="start">
-        <ion-back-button defaultHref="/" text=""></ion-back-button>
-      </ion-buttons> -->
-      <ion-label>
-        <p>Perfil</p>
-      </ion-label>
-    </ion-item>
-  </ion-toolbar>
-</ion-header>
+<ion-content class="profile-content">
+  <!-- Cabecera de perfil -->
+  <section class="profile-hero">
+    <div class="hero-glow"></div>
 
-<ion-content>
-  <ion-item lines="none" class="ion-margin">
     @defer (when !loadingUser()) {
-      <ion-avatar slot="start" class="big-avatar">
-        <img alt="Avatar" [src]="getIcon()" />
-      </ion-avatar>
+      <div class="hero-content">
+        <ion-avatar class="big-avatar">
+          <img alt="Avatar" [src]="getIcon()" />
+        </ion-avatar>
 
-      <ion-label class="ion-margin-top ion-margin-hortizontal">
-        {{ (user()?.name && user()?.last_name) ? user()?.name + ' ' + user()?.last_name : 'Name Lastname' }}
-        <h3>{{ user()?.user_name || 'User' }}</h3>
-      <!-- <ion-button size="small" color="primary">Editar perfil</ion-button> -->
-      </ion-label>
+        <h1 class="hero-name">
+          {{ (user()?.name && user()?.last_name) ? user()?.name + ' ' + user()?.last_name : 'Name Lastname' }}
+        </h1>
+        <span class="hero-username">&#64;{{ user()?.user_name || 'user' }}</span>
+        @if (user()?.email) {
+          <span class="hero-sub">{{ user()?.email }}</span>
+        }
+      </div>
     } @placeholder {
-      <ion-thumbnail class="iconUser" slot="start">
-        <ion-skeleton-text [animated]="true"></ion-skeleton-text>
-      </ion-thumbnail>
-
-      <ion-label class="ion-margin-top ion-margin-hortizontal">
-        <ion-skeleton-text [animated]="true" style="width: 80%; height: 0.75rem;"></ion-skeleton-text>
-        <h3>
-          <ion-skeleton-text [animated]="true" style="width: 80%; height: 0.75rem;"></ion-skeleton-text>
-        </h3>
-      </ion-label>
+      <div class="hero-content">
+        <ion-thumbnail class="iconUser">
+          <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+        </ion-thumbnail>
+        <ion-skeleton-text [animated]="true" class="sk-name"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" class="sk-user"></ion-skeleton-text>
+      </div>
     }
-  </ion-item>
+  </section>
 
-  <ion-list lines="none" inset="true">
-    <ion-item (click)="goToPage('edit-profile')" class="ion-margin-start ion-margin-bottom">
-      <ion-icon slot="start" name="person-outline"></ion-icon>
-      <label>Editar perfil</label>
-      <ion-icon slot="end" name="chevron-forward-outline"></ion-icon>
+  <!-- Menú -->
+  <div class="menu-sheet">
+  <h2 class="section-title">Mi cuenta</h2>
+  <ion-list lines="none" class="menu-card">
+    <ion-item button detail="false" (click)="goToPage('edit-profile')">
+      <span slot="start" class="icon-bubble"><ion-icon name="person-outline"></ion-icon></span>
+      <ion-label>Editar perfil</ion-label>
+      <ion-icon slot="end" class="chevron" name="chevron-forward-outline"></ion-icon>
     </ion-item>
-    @if (user()?.rol.role === 'user') {
-      <ion-item (click)="goToPage('my-recipes')" class="ion-margin-start ion-margin-bottom">
-        <ion-icon slot="start" name="restaurant-outline"></ion-icon>
-        <label>Mis recetas</label>
-        <ion-icon slot="end" name="chevron-forward-outline"></ion-icon>
+
+    @if (user()?.rol?.role === 'user') {
+      <ion-item button detail="false" (click)="goToPage('my-recipes')">
+        <span slot="start" class="icon-bubble"><ion-icon name="restaurant-outline"></ion-icon></span>
+        <ion-label>Mis recetas</ion-label>
+        <ion-icon slot="end" class="chevron" name="chevron-forward-outline"></ion-icon>
       </ion-item>
     }
-    <ion-item (click)="goToPage('my-comments')" class="ion-margin-start ion-margin-bottom">
-      <ion-icon slot="start" name="chatbubbles-outline"></ion-icon>
-      <label>Historial de comentarios</label>
-      <ion-icon slot="end" name="chevron-forward-outline"></ion-icon>
-    </ion-item>
-    <!--<ion-item>
-      <ion-icon slot="start" name="moon-outline"></ion-icon>
-      <ion-toggle [(ngModel)]="paletteToggle" (ionChange)="toggleChange($event)" justify="space-between">Dark Mode</ion-toggle>
-    </ion-item>-->
-    <ion-item (click)="logout()" class="ion-margin-start ion-margin-bottom">
-      <ion-icon slot="start" name="log-out-outline"></ion-icon>
-      <label>Cerrar sesión</label>
+
+    <ion-item button detail="false" (click)="goToPage('my-comments')">
+      <span slot="start" class="icon-bubble"><ion-icon name="chatbubbles-outline"></ion-icon></span>
+      <ion-label>Historial de comentarios</ion-label>
+      <ion-icon slot="end" class="chevron" name="chevron-forward-outline"></ion-icon>
     </ion-item>
   </ion-list>
+
+  <h2 class="section-title">Preferencias</h2>
+  <ion-list lines="none" class="menu-card">
+    <ion-item>
+      <span slot="start" class="icon-bubble"><ion-icon name="moon-outline"></ion-icon></span>
+      <ion-toggle [checked]="theme.dark()" (ionChange)="theme.set($event.detail.checked)" justify="space-between">Modo oscuro</ion-toggle>
+    </ion-item>
+  </ion-list>
+
+  <ion-list lines="none" class="menu-card logout-card">
+    <ion-item button detail="false" (click)="logout()">
+      <span slot="start" class="icon-bubble danger"><ion-icon name="log-out-outline"></ion-icon></span>
+      <ion-label color="danger">Cerrar sesión</ion-label>
+    </ion-item>
+  </ion-list>
+  </div>
 </ion-content>

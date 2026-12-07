@@ -1,18 +1,19 @@
 import { Component, computed, effect, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonHeader, IonToolbar, IonSearchbar, IonItem, IonLabel, IonContent, IonList, IonListHeader, IonAvatar, IonText, IonThumbnail, IonBadge, IonIcon, IonButton, IonSkeletonText } from "@ionic/angular/standalone";
+import { IonHeader, IonToolbar, IonSearchbar, IonItem, IonLabel, IonContent, IonList, IonListHeader, IonAvatar, IonText, IonThumbnail, IonBadge, IonIcon, IonButton, IonButtons, IonSkeletonText } from "@ionic/angular/standalone";
 import { addIcons } from 'ionicons';
 import { heart, notificationsOffOutline, notificationsOutline } from 'ionicons/icons';
 import { TimeAgoPipe } from 'src/app/core/pipes/time-ago-pipe';
 import { User } from 'src/app/core/services/user';
-import { approveNotifications, notifications, notificationsLoading } from 'src/app/core/stores/auth.store';
+import { approveNotifications, currentUser, notifications, notificationsLoading } from 'src/app/core/stores/auth.store';
+import { PushService } from 'src/app/core/services/push';
 
 @Component({
   selector: 'app-notifications',
   templateUrl: './notifications.component.html',
   styleUrls: ['./notifications.component.scss'],
   standalone: true,
-  imports: [TimeAgoPipe, IonSkeletonText, IonButton, IonIcon, IonText, IonAvatar, IonListHeader, IonList, IonContent, IonLabel, IonItem, IonToolbar, IonHeader, IonThumbnail]
+  imports: [TimeAgoPipe, IonSkeletonText, IonButton, IonButtons, IonIcon, IonText, IonAvatar, IonListHeader, IonList, IonContent, IonLabel, IonItem, IonToolbar, IonHeader, IonThumbnail]
 })
 export class NotificationsComponent  implements OnInit {
   allComments = computed(() => notifications());
@@ -47,11 +48,30 @@ export class NotificationsComponent  implements OnInit {
     '39 tipos de gays': 'assets/img/avatarG.png'
   }
 
-  constructor(private userService: User, private router: Router) { 
+  pushState = this.push.state;
+  enablingPush = signal(false);
+
+  constructor(private userService: User, private router: Router, private push: PushService) {
     addIcons({ heart, notificationsOutline, notificationsOffOutline });
   }
 
-  ngOnInit() {}
+  ngOnInit() {
+    // El usuario pudo cambiar el permiso desde los ajustes del dispositivo
+    this.push.refresh();
+  }
+
+  // Se ejecuta desde un toque del usuario: obligatorio para que iPhone muestre el permiso
+  async enablePush() {
+    const userId = currentUser()?.id;
+    if (!userId || this.enablingPush()) return;
+
+    this.enablingPush.set(true);
+    try {
+      await this.push.enable(String(userId));
+    } finally {
+      this.enablingPush.set(false);
+    }
+  }
 
   markAllAsRead() {
     this.loadingMarkAll.set(true);

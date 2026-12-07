@@ -13,12 +13,17 @@
       <ion-text>
         <strong>{{ title }}</strong>
       </ion-text>
-
       <p class="time-info">
-        <ion-icon name="time-outline"></ion-icon>
-        <ion-text>
-          <small>{{ cooking_time }}</small>
-        </ion-text>
+        <span class="meta">
+          <ion-icon name="time-outline"></ion-icon>
+          <ion-text><small>{{ cooking_time }}</small></ion-text>
+        </span>
+        @if (servings) {
+          <span class="meta">
+            <ion-icon name="restaurant-outline"></ion-icon>
+            <ion-text><small>{{ servings }} porc.</small></ion-text>
+          </span>
+        }
       </p>
     </ion-label>
   </ion-item>

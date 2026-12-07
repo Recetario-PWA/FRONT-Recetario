@@ -1,7 +1,7 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { AlertController, IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonContent, IonHeader, IonIcon, IonImg, IonItem, IonLabel, IonTitle, IonToolbar, LoadingController } from '@ionic/angular/standalone';
+import { AlertController, IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar, LoadingController } from '@ionic/angular/standalone';
 import { ErrorMessagesComponent } from 'src/app/shared/components/error-messages/error-messages.component';
 import { User } from 'src/app/core/services/user';
 import { take, timeout, TimeoutError } from 'rxjs';
@@ -13,7 +13,7 @@ import { Router } from '@angular/router';
   templateUrl: './rol-request.page.html',
   styleUrls: ['./rol-request.page.scss'],
   standalone: true,
-  imports: [IonContent, IonHeader, IonImg, IonButton, IonToolbar, CommonModule, FormsModule, IonItem, IonLabel, ReactiveFormsModule, ErrorMessagesComponent]
+  imports: [IonContent, IonHeader, IonButton, IonToolbar, CommonModule, FormsModule, ReactiveFormsModule, ErrorMessagesComponent]
 })
 export class RolRequestPage implements OnInit {
   loading = signal(false);

@@ -1,126 +1,329 @@
+/* ---------- Encabezado (igual que el home) ---------- */
 ion-header {
-  --background: white !important;
+  --background: var(--app-surface) !important;
+
   ion-toolbar.wrapper {
-    --background: white !important;
-    ion-item {
-      margin: 2.5vh 0;
-      ion-label {
-        font-size: 1rem;
-        color: var(--text-primary);
-        p {
-          margin-top: 0rem;
-          font-size: 1.5rem;
-          font-weight: 700;
-          color: var(--text-primary);
-        }
-      }
-    }
+    --background: var(--app-surface) !important;
+    --padding-start: 16px;
+    --padding-end: 16px;
+    --padding-bottom: 8px;
+    --border-width: 0;
   }
 }
 
-ion-content {
-  margin-bottom: 3rem;
-  ion-item {
-    ion-label {
-      margin-bottom: 1.5rem;
-      font-size: 1.25rem;
-      font-weight: 500;
-      font-family: "Quicksand", sans-serif;
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: calc(var(--ion-safe-area-top, 0px) + 20px);
+
+  .page-title {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text-primary, var(--ion-color-dark));
+  }
+
+  .page-sub {
+    margin: 4px 0 0;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--ion-color-primary-shade, var(--ion-color-primary));
+  }
+}
+
+/* ---------- Formulario ---------- */
+ion-content.form-content {
+  --background: var(--app-bg);
+  --padding-bottom: 70px;
+}
+
+.recipe-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 16px 24px;
+}
+
+.card {
+  padding: 18px 16px;
+  background: var(--app-surface);
+  border-radius: 20px;
+  box-shadow: 0 4px 16px rgba(60, 64, 110, 0.07);
+
+  .card-title {
+    margin: 0 0 14px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary, var(--ion-color-dark));
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+
+  & + .field,
+  & + .field-row {
+    margin-top: 14px;
+  }
+
+  label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ion-color-medium-shade, var(--ion-color-medium));
+  }
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 12px;
+  margin-top: 14px;
+
+  > .field {
+    margin: 0 !important;
+  }
+}
+
+/* Botón de volver (modo edición), mismo estilo redondeado que en el detalle */
+.back-slot {
+  position: absolute;
+  top: calc(var(--ion-safe-area-top, 0px) + 10px);
+  left: 6px;
+  margin: 0;
+  z-index: 2;
+}
+
+.back-slot ~ .page-head {
+  margin-top: calc(var(--ion-safe-area-top, 0px) + 10px);
+  min-height: 44px;
+  padding-left: 40px;
+
+  .page-title {
+    font-size: 1.2rem;
+  }
+
+  .page-sub {
+    display: none;
+  }
+}
+
+ion-back-button.soft-back {
+  --background: transparent;
+  --background-hover: transparent;
+  --background-activated: transparent;
+  --color: var(--app-text);
+  --ripple-color: transparent;
+  --box-shadow: none;
+  --padding-start: 0;
+  --padding-end: 0;
+  --icon-margin-end: 0;
+  --icon-margin-start: 0;
+  --icon-font-size: 28px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1.5px solid transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 14px;
+  background: var(--ion-color-light) !important;
+  color: var(--text-principal, var(--ion-color-dark));
+  font-family: var(--app-font);
+  font-size: 1rem;
+  transition: border-color 0.2s ease, background 0.2s ease;
+
+  &::placeholder {
+    color: var(--ion-color-medium);
+    opacity: 0.8;
+  }
+
+  &:focus {
+    border-color: var(--ion-color-primary) !important;
+    background: var(--app-surface) !important;
+  }
+}
+
+textarea {
+  resize: none;
+  line-height: 1.5;
+}
+
+.sk-input {
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  --border-radius: 14px;
+
+  &.tall {
+    height: 140px;
+  }
+}
+
+/* ---------- Foto ---------- */
+.photo-card {
+  padding: 12px;
+}
+
+/* Estado vacío: burbuja con icono, texto de ayuda y dos acciones */
+.drag-area.photo-empty {
+  min-height: 260px;
+  padding: 24px 16px 20px;
+  border: 2px dashed rgba(162, 170, 219, 0.7);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(162, 170, 219, 0.28) 0%, rgba(162, 170, 219, 0) 65%),
+    var(--app-field);
+
+  .photo-bubble {
+    width: 76px;
+    height: 76px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--app-surface);
+    box-shadow: 0 8px 20px rgba(137, 138, 196, 0.35);
+
+    ion-icon.photoIcon {
+      font-size: 2.3rem;
+      color: var(--ion-color-primary);
+      --ionicon-stroke-width: 1.6rem;
     }
   }
 
-  input {
-    background: var(--ion-color-light) !important;
-    border: none !important;
-    outline: none !important;
-    box-shadow: none !important;
-    padding-bottom: 13px;
-    padding-top: 13px;
-    padding-left: 20px;
-    padding-right: 20px;
-    border-radius: 8px;
-    color: var(--text-principal);
+  .photo-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--app-text);
+  }
+
+  .photo-hint {
+    margin: 4px 0 18px;
+    max-width: 240px;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--app-muted);
+  }
+
+  .photo-actions {
     width: 100%;
+    max-width: 320px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
   }
 
-  ion-input {
-    --background: var(--ion-color-light);
-    border: none !important;
-    outline: none !important;
-    box-shadow: none !important;
-    --border-radius: 8px;
-    --padding-start: 16px;
-    color: var(--text-principal);
-  }
+  .photo-btn {
+    margin: 0;
+    min-height: 46px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    --border-radius: 14px;
 
-  textarea {
-    background: var(--ion-color-light) !important;
-    border: none !important;
-    outline: none !important;
-    box-shadow: none !important;
-    padding-bottom: 8px;
-    padding-top: 8px;
-    padding-left: 20px;
-    padding-right: 20px;
-    border-radius: 8px;
-    color: var(--text-principal);
-    width: 100%;
-  }
+    &.primary {
+      --background: var(--ion-color-primary);
+      --color: var(--app-on-primary);
+      --box-shadow: 0 6px 14px rgba(137, 138, 196, 0.4);
+    }
 
-  ion-button.btnCustom {
-    margin-top: 2rem;
-    margin-bottom: 4.75rem;
-    max-width: 400px;
-    font-size: 1rem;
-    font-weight: 600;
-    text-transform: none;
-    color: white;
-    --background: var(--ion-color-primary);
-    --border-radius: 8px;
-  }
-
-  textarea {
-    resize: none;
+    &.soft {
+      --background: var(--app-surface);
+      --color: var(--ion-color-primary-shade, var(--ion-color-primary));
+      --box-shadow: none;
+      --border-color: rgba(162, 170, 219, 0.6);
+      --border-width: 1.5px;
+      --border-style: solid;
+    }
   }
 }
 
 .drag-area {
+  width: 100%;
+  min-height: 240px;
+  padding: 16px;
   border: 2px dashed var(--ion-color-primary);
-  height: 280px;
-  width: 100%;
-  border-radius: 8px;
+  border-radius: 16px;
+  background: rgba(162, 170, 219, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
+  text-align: center;
+
+  ion-icon.photoIcon {
+    font-size: 3.2rem;
+    color: var(--ion-color-primary);
+  }
+
+  ion-text {
+    margin: 10px 0 16px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--secondary-text, var(--ion-color-medium));
+  }
+
+  .photo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  ion-button {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: none;
+    --border-radius: 12px;
+
+    ion-icon {
+      font-size: 1.2rem;
+    }
+  }
 }
 
-.actionPhoto{
+.actionPhoto {
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: center;
   flex-direction: column;
-}
+  gap: 12px;
 
-.actionPhoto ion-button.btnDelete{
-  width: 200px;
-  font-size: 0.75rem;
-  color: white;
-  font-weight: 600;
-  text-transform: none;
-  --background: #A53F3F;
-}
+  ion-button.btnDelete {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: none;
+    color: white;
+    --background: #A53F3F;
+    --border-radius: 12px;
 
-.actionPhoto ion-button.btnDelete ion-icon {
-  font-size: 1.25rem;
+    ion-icon {
+      font-size: 1.2rem;
+    }
+  }
 }
 
 .photo-area {
-  border: 2px dashed var(--ion-color-primary);
-  height: 280px;
   width: 100%;
-  border-radius: 8px;
+  height: 240px;
+  border-radius: 16px;
   overflow: hidden;
 }
 
@@ -130,29 +333,21 @@ ion-img {
   object-fit: cover;
 }
 
-.drag-area ion-icon.photoIcon {
-  font-size: 3.5rem;
-  color: var(--secondary-text);
-}
-
-.drag-area ion-text {
-  color: var(--secondary-text);
-  margin-top: 1rem;
-  margin-bottom: 1rem;
-  font-size: 1.2rem;
-  font-weight: 500;
-  text-align: center;
-}
-
-.drag-area ion-button {
-  margin-bottom: 0.5rem;
-  width: 200px;
-  font-size: 0.75rem;
-  color: white;
-  font-weight: 600;
+/* ---------- Botón principal ---------- */
+ion-button.btnCustom {
+  margin: 8px 0 4rem;
+  width: 100%;
+  max-width: 400px;
+  align-self: center;
+  font-size: 1rem;
+  font-weight: 700;
   text-transform: none;
+  color: white;
+  --background: var(--ion-color-primary);
+  --border-radius: 16px;
+  --box-shadow: 0 6px 16px rgba(137, 138, 196, 0.45);
 }
 
-.drag-area ion-button ion-icon {
-  font-size: 1.25rem;
+ion-back-button.soft-back::part(icon) {
+  --ionicon-stroke-width: 40px;
 }

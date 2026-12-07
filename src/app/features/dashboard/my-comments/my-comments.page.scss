@@ -1,68 +1,53 @@
-ion-header {
-  --background: white !important;
-  ion-toolbar.wrapper {
-    --background: white !important;
-    ion-item {
-      margin: 2.5vh 0;
-      ion-label {
-        font-size: 1rem;
-        color: var(--text-primary);
-        p {
-          margin-top: 0rem;
-          font-size: 1.5rem;
-          font-weight: 700;
-          color: var(--text-primary);
-        }
-      }
-    }
+/* Base compartida en src/global.scss (.app-header, .app-page-head, .app-list, .app-empty) */
+ion-content.page-content {
+  --padding-bottom: 40px;
+
+  p.indication {
+    margin: 8px 20px 0;
+    font-size: 0.9rem;
+    color: var(--app-muted);
+  }
+
+  ion-list ion-label {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--app-text);
+  }
+
+  ion-list ion-text {
+    font-size: 0.8rem;
+    color: var(--app-muted);
+  }
+
+  ion-list small {
+    color: var(--app-muted);
   }
 }
 
-ion-content {
-  p.indication {
-    font-size: 1rem;
-    margin-bottom: 1.5rem;
-  }
-  ion-list {
-    ion-label {
-      font-size: 1.2rem;
-      margin-bottom: 0.5rem;
+ion-item-sliding {
+  .infoContainer {
+    display: flex;
+    flex-direction: column;
+    margin: 1rem 0;
+    width: 70%;
+
+    small {
+      display: block;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    ion-text {
-      color: var(--ion-color-medium);
+      margin-bottom: 0.2rem;
     }
   }
 }
 
-ion-item-sliding{
-    .infoContainer {
-      display: flex;
-      flex-direction: column;
-      margin-top: 1rem;
-      margin-bottom: 1rem;
-      width: 70%;
-
-      small{
-        display: block;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        margin-bottom: 0.2rem;
-      }
-    }
-}
-
 ion-thumbnail {
-  border: 1px solid var(--ion-color-primary);
-  --border-radius: 8px;
-}
-
-.emptyComments {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  --border-radius: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  overflow: hidden;
 }

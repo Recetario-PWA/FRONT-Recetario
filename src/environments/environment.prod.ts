@@ -1,8 +1,10 @@
 export const environment = {
   apiUrlBase: "https://iceli.site/api/",
   pusher: {
-    instanceId: '7bf3ae47-992b-4da3-b76d-cb1285d78fa4',
-    key: '08e5dc962b28efd9f48a'
+    instanceId: 'bd7458f3-6383-4574-88ac-d623f83cc13d',
+    key: '47ac7aa9aa95be9f7668',
+    cluster: 'us2'
   },
+  recaptchaSiteKey: '6Lcz6D8uAAAAADyD-U7XumR4g5KAfBEdKcpkWuir',
   production: true
 };

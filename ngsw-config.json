@@ -1,6 +1,15 @@
 {
   "$schema": "./node_modules/@angular/service-worker/config/schema.json",
   "index": "/index.html",
+  "navigationUrls": [
+    "/**",
+    "!/**/*.*",
+    "!/**/*__*",
+    "!/**/*__*/**",
+    "!/api/**",
+    "!/sanctum/**",
+    "!/storage/**"
+  ],
   "assetGroups": [
     {
       "name": "app",
@@ -12,7 +21,9 @@
           "/index.html",
           "/manifest.webmanifest",
           "/*.css",
-          "/*.js"
+          "/*.js",
+          "!/service-worker.js",
+          "!/ngsw-worker.js"
         ]
       }
     },

@@ -1,24 +1,21 @@
-<ion-content [fullscreen]="true">
-
-  <div class="top-label">
-    Hecho por JF
-  </div>
-
-  <div class="main-content"></div>
-
-  <ion-footer class="ion-no-border">
-    <div class="footer-content">
-      <div class="heading">
-        <h1>Bienvenid@ 🍽️</h1>
-        <p>Descubre, guarda y comparte tus recetas favoritas</p>
-      </div>
-
-      <div class="actions">
-        <ion-button class="login" size="large" routerLink="/auth/login">
-          Iniciar sesión
-        </ion-button>
-        <p><a routerLink="/auth/register">Crear una cuenta nueva</a></p>
-      </div>
+<ion-content [fullscreen]="true" class="welcome-content">
+  <div class="welcome-wrap">
+    <div class="welcome-bg"></div>
+    <div class="welcome-top">
+      <span class="brand-pill">
+        <ion-icon name="restaurant"></ion-icon>
+        Recetario
+      </span>
     </div>
-  </ion-footer>
+
+    <section class="welcome-sheet">
+      <h1>Bienvenid@</h1>
+      <p>Descubre, guarda y comparte tus recetas favoritas.</p>
+
+      <div class="welcome-actions">
+        <ion-button class="w-btn primary" expand="block" routerLink="/auth/login">Iniciar sesión</ion-button>
+        <ion-button class="w-btn ghost" expand="block" fill="outline" routerLink="/auth/register">Crear una cuenta nueva</ion-button>
+      </div>
+    </section>
+  </div>
 </ion-content>

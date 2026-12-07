@@ -15,14 +15,10 @@ const auth = inject(Auth);
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
 
-      if (error.status === 401) {
-        // Usuario eliminado o token inválido
-                push.clear();
-                localStorage.removeItem('auth_token');
-                currentUser.set(null);
-
-          router.navigate(['auth/login']);
-      
+      if (error.status === 401 && !req.url.endsWith('auth/about-me')) {
+        push.clear();
+        currentUser.set(null);
+        router.navigate(['auth/login']);
       }
 
       return throwError(() => error);

@@ -1,35 +1,29 @@
 import { Component, OnInit, signal, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators  } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar, IonButton, IonLabel, IonButtons, IonBackButton, IonGrid, IonRow, IonList, IonItemGroup, IonInput, IonItem, IonSelect, IonSelectOption, IonInputPasswordToggle, AlertController, IonSpinner, LoadingController } from '@ionic/angular/standalone';
+import { IonContent, IonHeader, IonToolbar, IonButtons, IonBackButton, IonButton, IonIcon, IonInput, IonInputPasswordToggle, AlertController, LoadingController } from '@ionic/angular/standalone';
 import { Route, Router, RouterModule } from '@angular/router';
 import { Auth } from 'src/app/core/services/auth';
 import { ErrorMessagesComponent } from 'src/app/shared/components/error-messages/error-messages.component';
 import { timeout, TimeoutError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { codeEmail } from 'src/app/core/stores/auth.store';
-import { NgxCaptchaModule, ReCaptcha2Component } from 'ngx-captcha';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
   standalone: true,
-  imports: [RouterModule, ReactiveFormsModule, NgxCaptchaModule, ErrorMessagesComponent, IonSpinner, IonItem, IonInput, IonItemGroup, IonList, IonRow, IonGrid, IonBackButton, IonButtons, IonLabel, IonContent, IonHeader, IonToolbar, CommonModule, FormsModule, IonButton, IonInputPasswordToggle]
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, ErrorMessagesComponent, IonContent, IonHeader, IonToolbar, IonButtons, IonBackButton, IonButton, IonIcon, IonInput, IonInputPasswordToggle]
 })
 export class LoginPage implements OnInit {
   loginForm: FormGroup;
   loading = signal(false);
-  siteKey = "6LelfhYsAAAAAHY7NKC7D6fLfh9b_OSEdI5_jEsc";
-  lang = 'es-419';
-
-  @ViewChild(ReCaptcha2Component) recaptchaComponent!: ReCaptcha2Component;
 
   constructor(private fb: FormBuilder, private authService: Auth, private alertCtrl: AlertController, private router: Router, private loadingCtrl: LoadingController) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email, Validators.pattern('.+@[A-Za-z]+[.][A-Za-z]+(?:\.[A-Za-z]{2,})*'), Validators.maxLength(254)]],
-      password: ['', [Validators.required]],
-      captcha: ['', [Validators.required]]    
+      password: ['', [Validators.required]]
     });
   }
 
@@ -71,8 +65,6 @@ export class LoginPage implements OnInit {
         }
       },
       error: async (error: HttpErrorResponse | TimeoutError) => {
-        this.recaptchaComponent.resetCaptcha();
-
         await isLoggingIn.dismiss();
         if (error instanceof TimeoutError) {
           this.onSubmit();

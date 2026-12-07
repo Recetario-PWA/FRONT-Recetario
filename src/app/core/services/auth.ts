@@ -1,9 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { from, Observable, switchMap, tap } from 'rxjs';
+import { catchError, finalize, from, map, Observable, of, shareReplay, switchMap, tap } from 'rxjs';
 import { currentUser, userInfoLoading } from '../stores/auth.store';
 import { PushService } from './push';
+import { Recaptcha } from './recaptcha';
 import { AlertController } from '@ionic/angular/standalone';
 
 @Injectable({
@@ -11,37 +12,42 @@ import { AlertController } from '@ionic/angular/standalone';
 })
 export class Auth {
   private baseUrl: string;
-  private token: string | null = null;
+  private userInfoRequest$: Observable<any> | null = null;
 
-  constructor(private httpClient: HttpClient, private push: PushService, private alertCtrl: AlertController){
+  constructor(private httpClient: HttpClient, private push: PushService, private alertCtrl: AlertController, private recaptcha: Recaptcha){
     this.baseUrl = `${environment.apiUrlBase}auth/`;
   }
 
+  private withCaptcha(action: string, data: any): Observable<any> {
+    return from(this.recaptcha.execute(action)).pipe(
+      map(captcha => ({ ...data, captcha }))
+    );
+  }
+
   login(loginData: any): Observable<any>{
-    return this.httpClient.post(`${this.baseUrl}login`, loginData);
+    return this.withCaptcha('login', loginData).pipe(
+      switchMap(body => this.httpClient.post(`${this.baseUrl}login`, body))
+    );
   }
 
   register(registerData: any): Observable<any> {
-    return this.httpClient.post(`${this.baseUrl}register`, registerData);
+    return this.withCaptcha('register', registerData).pipe(
+      switchMap(body => this.httpClient.post(`${this.baseUrl}register`, body))
+    );
   }
 
   verifyCode(data: any): Observable<any> {
     return this.httpClient.post(`${this.baseUrl}code`, data);
   }
 
-  //Token
-  saveToken(token: string) {
-    localStorage.setItem('auth_token', token);
-  }
-
-  getToken() {
-    this.token = localStorage.getItem('auth_token');
-
-    return this.token;
-  }
-
-  isAuthenticated(): boolean {
-    return !!this.getToken();
+  checkSession(): Observable<boolean> {
+    if (currentUser()) {
+      return of(true);
+    }
+    return this.getUserInfo().pipe(
+      map(response => !!response?.result),
+      catchError(() => of(false))
+    );
   }
 
   changePassword(data: any): Observable<any> {
@@ -49,13 +55,17 @@ export class Auth {
   }
   
   sendCode(data: any): Observable<any> {
-    return this.httpClient.post(`${this.baseUrl}resend-code`, data);
+    return this.withCaptcha('resend_code', data).pipe(
+      switchMap(body => this.httpClient.post(`${this.baseUrl}resend-code`, body))
+    );
   }
-  //INFO DEL USUARIO
-  //lo deje aqui porque tiene la ruta auth xd
+
   getUserInfo(): Observable<any> {
+    if (this.userInfoRequest$) {
+      return this.userInfoRequest$;
+    }
     userInfoLoading.set(true);
-    return this.httpClient.get<any>(`${this.baseUrl}about-me`).pipe(
+    this.userInfoRequest$ = this.httpClient.get<any>(`${this.baseUrl}about-me`).pipe(
       tap({
         next: (response) => {
           if (response.result) {
@@ -69,12 +79,15 @@ export class Auth {
           currentUser.set(null);
           userInfoLoading.set(false);
         }
-      })
+      }),
+      finalize(() => (this.userInfoRequest$ = null)),
+      shareReplay({ bufferSize: 1, refCount: false })
     );
+    return this.userInfoRequest$;
   }
 
   resendCode(email: any): Observable<any> {
-    return this.httpClient.post(`${this.baseUrl}resend-code`, {email: email});
+    return this.sendCode({ email: email });
   }
 
   logout(): Observable<any> {
@@ -83,8 +96,6 @@ export class Auth {
         from(this.push.clear())
       ),
       tap(() => {
-        localStorage.removeItem('auth_token');
-        this.token = null;
         currentUser.set(null);
       })
     );

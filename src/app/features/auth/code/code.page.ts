@@ -1,7 +1,7 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { IonContent, IonHeader, IonInputOtp, IonToolbar, IonButtons, IonBackButton, IonGrid, IonLabel, IonRow, IonList, IonItemGroup, IonButton, NavController, AlertController } from '@ionic/angular/standalone';
+import { IonContent, IonHeader, IonToolbar, IonButtons, IonBackButton, IonButton, IonIcon, IonInputOtp, NavController, AlertController } from '@ionic/angular/standalone';
 import { Router, RouterModule } from '@angular/router';
 import { ErrorMessagesComponent } from "src/app/shared/components/error-messages/error-messages.component";
 import { Auth } from 'src/app/core/services/auth';
@@ -16,7 +16,7 @@ import { PushService } from 'src/app/core/services/push';
   templateUrl: './code.page.html',
   styleUrls: ['./code.page.scss'],
   standalone: true,
-  imports: [ReactiveFormsModule, RouterModule, IonInputOtp, IonButton, IonItemGroup, IonList, IonRow, IonLabel, IonGrid, IonBackButton, IonButtons, IonContent, IonHeader, IonToolbar, CommonModule, FormsModule, ErrorMessagesComponent]
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, ErrorMessagesComponent, IonContent, IonHeader, IonToolbar, IonButtons, IonBackButton, IonButton, IonIcon, IonInputOtp]
 })
 export class CodePage implements OnInit {
   email!: any;
@@ -64,7 +64,7 @@ export class CodePage implements OnInit {
 
   async newCodeAlert() {
     const alert = await this.alertCtrl.create({
-      header: 'Se ha enviado un nuevo código 🥞',
+      header: 'Se ha enviado un nuevo código',
       message: 'Por favor revisa en tu bandeja de spam si no lo ves en tu bandeja de entrada.',
       backdropDismiss: false,
       buttons: [
@@ -98,7 +98,6 @@ export class CodePage implements OnInit {
           if (codeType() === "recovery"){
             this.router.navigate(['/auth/recovery-password']);
           } else {
-            this.authService.saveToken(response.data.token);
             this.authService.getUserInfo().subscribe(user => {
               if (user?.data?.id) {
                 this.pushNotifications.init(user.data.id.toString());

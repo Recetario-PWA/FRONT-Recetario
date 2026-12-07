@@ -1,62 +1,44 @@
-<ion-content [fullscreen]="true">
-<ion-header class="ion-no-border">
+<ion-content [fullscreen]="true" class="auth-content">
+  <ion-header class="ion-no-border">
     <ion-toolbar>
       <ion-buttons slot="start">
-        <ion-back-button mode="md" defaultHref="/" text=""></ion-back-button>
+        <ion-back-button mode="md" defaultHref="/" text="" icon="chevron-back-outline" class="soft-back"></ion-back-button>
       </ion-buttons>
     </ion-toolbar>
   </ion-header>
-  <ion-grid>
-    <ion-label color="white" class="ion-margin">
-      ¡Hola de nuevo! ✨
-    </ion-label>
-    <h4 class="info ion-margin">Inicia sesión para continuar.</h4>
-  </ion-grid>
 
-  <ion-row>
-    <ion-list lines="full">
-      <ion-item-group class="ion-margin-bottom">
-        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-        <!-- EMAIL -->
-        <div>
-          <ion-item lines="none">
-            <ion-label position="stacked">Correo electronico</ion-label>
-            <input value="" type="email" placeholder="ejemplo@gmail.com" formControlName="email">
-            <app-error-messages [control]="getControl('email')" label="Este campo"></app-error-messages>
-          </ion-item>
-        </div>
+  <div class="app-hero">
+    <div class="app-badge"><ion-icon name="restaurant-outline"></ion-icon></div>
+    <h1>¡Hola de nuevo!</h1>
+    <p>Inicia sesión para continuar.</p>
+  </div>
 
-        <!-- PASSWORD -->
-        <div>
-          <ion-item lines="none">
-            <ion-label position="stacked">Contraseña</ion-label>
-              <ion-input type="password" formControlName="password">
-              <ion-input-password-toggle slot="end"></ion-input-password-toggle>
-            </ion-input>
-            <app-error-messages [control]="getControl('password')" label="Este campo"></app-error-messages>
-          </ion-item>
-        </div>
-        
-        <div class="forgot-password ion-margin">
-          <a routerLink="/auth/email-check" class="forgot-password">
-            ¿Olvidaste tu contraseña?
-          </a>
-        </div>
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="app-card">
+    <!-- EMAIL -->
+    <div class="app-field">
+      <label>Correo electrónico</label>
+      <input type="email" placeholder="ejemplo@gmail.com" formControlName="email" autocomplete="email">
+      <app-error-messages [control]="getControl('email')" label="Este campo"></app-error-messages>
+    </div>
 
-        <div class="ion-margin-horizontal captcha">
-          <ngx-recaptcha2
-            [siteKey]="siteKey"
-            formControlName="captcha"
-            [hl]="lang"
-            >
-          </ngx-recaptcha2>
-        </div>
+    <!-- PASSWORD -->
+    <div class="app-field">
+      <label>Contraseña</label>
+      <ion-input class="app-input" type="password" formControlName="password" placeholder="Tu contraseña" autocomplete="current-password">
+        <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+      </ion-input>
+      <app-error-messages [control]="getControl('password')" label="Este campo"></app-error-messages>
+    </div>
 
-        <ion-button type="submit" [disabled]="loading()" size="large" expand="block" class="login-btn ion-margin-horizontal">Iniciar sesión</ion-button> 
-      </form>
+    <div class="app-forgot">
+      <a routerLink="/auth/email-check" class="app-link">¿Olvidaste tu contraseña?</a>
+    </div>
 
-      <p>¿Eres nuevo? <a routerLink="/auth/register">Registrate aquí</a></p>
-      </ion-item-group>
-    </ion-list>
-  </ion-row>
+    <!-- TODO: captcha desactivado temporalmente (reactivar junto con el backend) -->
+
+    <ion-button type="submit" [disabled]="loading()" expand="block" class="app-btn">Iniciar sesión</ion-button>
+    <p class="recaptcha-legal">Este sitio está protegido por reCAPTCHA y se aplican la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de Privacidad</a> y las <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Condiciones del Servicio</a> de Google.</p>
+  </form>
+
+  <p class="app-switch">¿Eres nuevo? <a routerLink="/auth/register">Regístrate aquí</a></p>
 </ion-content>

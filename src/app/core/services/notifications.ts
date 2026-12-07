@@ -18,24 +18,35 @@ export class Notifications {
 
   public subscribeToUserNotifications(userId: number) {
 
-    const token = this.authService.getToken();
-
     if (!this.echoInitialized) {
       (window as any).Pusher = Pusher;
 
       this.echo = new Echo({
         broadcaster: 'pusher',
         key: environment.pusher.key,
-        cluster: 'us2',
+        cluster: environment.pusher.cluster,
         forceTLS: true,
         authEndpoint: `${environment.apiUrlBase}broadcasting/auth`,
-        auth: {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: 'application/json',
+        authorizer: (channel: any) => ({
+          authorize: (socketId: string, callback: (error: any, data?: any) => void) => {
+            fetch(`${environment.apiUrlBase}broadcasting/auth`, {
+              method: 'POST',
+              credentials: 'include',
+              headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+              },
+              body: JSON.stringify({ socket_id: socketId, channel_name: channel.name }),
+            })
+              .then(res => {
+                if (!res.ok) throw new Error(`Broadcast auth ${res.status}`);
+                return res.json();
+              })
+              .then(data => callback(null, data))
+              .catch(err => callback(err));
           },
-        },
-      });
+        }),
+      } as any);
 
       this.echoInitialized = true;
   }
@@ -56,26 +67,24 @@ export class Notifications {
   }*/
 
   this.echo.private(`App.Models.User.${userId}`).listen('.new.comment', async (event: any) => {
-      //console.log('📩 Evento recibido desde Pusher:', event);
       this.userService.getNotifications();
-      const message = `💬 ${event.user.user_name} comentó en tu receta "${event.recipe.title}"`;
+      const message = `${event.user.user_name} comentó en tu receta "${event.recipe.title}"`;
 
       await this.presentToast(message);
   });
 
   this.echo.private(`App.Models.User.${userId}`).listen('.approve.request', async (event: any) => {
-    //console.log('📩 Evento recibido desde Pusher:', event);
     this.userService.getNotifications();
     
     if (event.status === 'aprobado') {
-      this.message = `🎉 Tu solicitud de cambio de rol ha sido aprobada por el administrador`;
+      this.message = `Tu solicitud de cambio de rol ha sido aprobada por el administrador`;
       try {
         window.location.reload();
       } catch (error) {
         console.error('❌ Error al actualizar usuario:', error);
       }
     } else if (event.status === 'denegado') {
-      this.message = `🚫 Tu solicitud de cambio de rol ha sido rechazada`;
+      this.message = `Tu solicitud de cambio de rol ha sido rechazada`;
     }
 
     await this.presentToast(this.message);

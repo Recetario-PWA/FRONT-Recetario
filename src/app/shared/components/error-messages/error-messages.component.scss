@@ -1,3 +1,19 @@
+/* Sin mensaje no ocupa espacio (evita huecos en los campos) */
+:host {
+  display: block;
+}
+
+:host(:empty) {
+  display: none;
+}
+
 div {
-    margin-top: 0.5rem;
+  margin-top: -2px;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  font-weight: 500;
+
+  small {
+    font-size: inherit;
+  }
 }

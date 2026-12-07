@@ -1,30 +1,30 @@
-<ion-content [fullscreen]="true">
-<ion-header class="ion-no-border">
+<ion-content [fullscreen]="true" class="auth-content">
+  <ion-header class="ion-no-border">
     <ion-toolbar>
       <ion-buttons slot="start">
-        <ion-back-button mode="md" defaultHref="/"></ion-back-button>
+        <ion-back-button mode="md" defaultHref="/" text="" icon="chevron-back-outline" class="soft-back"></ion-back-button>
       </ion-buttons>
     </ion-toolbar>
   </ion-header>
-  <ion-grid>
-    <ion-label color="white" class="ion-margin">
-      Ingresa tu código 
-    </ion-label>
-    <h4 class="info ion-margin">Revisa tu correo electrónico y escribe el código de seguridad.</h4>
-  </ion-grid>
 
-  <ion-row>
-    <ion-list lines="full">
-      <ion-item-group class="ion-margin-horizontal ion-margin-bottom">
-        <form [formGroup]="codeForm" (ngSubmit)="onSubmit()">
-          <!-- CODE -->
-          <ion-input-otp formControlName="code" length="5" separators="all" type="text"> ¿No recibiste ningún código? <a (click)="resendCode()">Solicitar nuevo código</a> </ion-input-otp>
-          <app-error-messages [control]="getControl('code')" label="El código"></app-error-messages>
+  <div class="app-hero">
+    <div class="app-badge"><ion-icon name="key-outline"></ion-icon></div>
+    <h1>Verifica tu identidad</h1>
+    @if (email) {
+      <p>Enviamos un código de 5 caracteres a <strong>{{ email }}</strong>.</p>
+    } @else {
+      <p>Revisa tu correo electrónico y escribe el código de seguridad.</p>
+    }
+  </div>
 
-          <!-- SUBMIT BUTTON -->
-          <ion-button type="submit" [disabled]="loading()" size="large" expand="block" class="login-btn">Verificar</ion-button> 
-      </form>
-      </ion-item-group>
-    </ion-list>
-  </ion-row>
+  <form [formGroup]="codeForm" (ngSubmit)="onSubmit()" class="app-card otp-card">
+    <!-- CODE -->
+    <ion-input-otp formControlName="code" length="5" separators="all" size="small" type="text" class="app-otp">
+      ¿No recibiste ningún código? <a class="app-link" (click)="resendCode()">Solicitar nuevo código</a>
+    </ion-input-otp>
+    <app-error-messages [control]="getControl('code')" label="El código"></app-error-messages>
+
+    <!-- SUBMIT BUTTON -->
+    <ion-button type="submit" [disabled]="loading()" expand="block" class="app-btn">Verificar</ion-button>
+  </form>
 </ion-content>

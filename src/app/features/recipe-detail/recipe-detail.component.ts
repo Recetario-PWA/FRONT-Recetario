@@ -2,9 +2,9 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, ElementRef, OnInit, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import {ModalController, IonContent, IonText, IonIcon, IonRow, IonGrid, IonCol, IonButton, IonList, IonItem, IonLabel, IonAvatar, IonButtons, IonToolbar, IonHeader, IonModal, IonSearchbar, IonImg, IonFab, IonFabButton, IonBackButton, IonTitle, IonChip, IonSegment, IonSegmentButton, IonSegmentView, IonSegmentContent, InfiniteScrollCustomEvent, IonInfiniteScroll, IonInfiniteScrollContent, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonCardSubtitle, IonSkeletonText, IonThumbnail, IonSpinner, AlertController } from "@ionic/angular/standalone";
+import { IonContent, IonIcon, IonButton, IonItem, IonLabel, IonAvatar, IonButtons, IonToolbar, IonHeader, IonFabButton, IonBackButton, IonAccordion, IonAccordionGroup, InfiniteScrollCustomEvent, IonCardContent, IonSkeletonText, IonThumbnail, IonSpinner, AlertController } from "@ionic/angular/standalone";
 import { addIcons } from 'ionicons';
-import { heart, heartOutline, timeOutline, restaurantOutline, chatbubbleOutline } from 'ionicons/icons';
+import { heart, heartOutline, timeOutline, restaurantOutline, chatbubbleOutline, star, starOutline } from 'ionicons/icons';
 import { take, timeout, TimeoutError } from 'rxjs';
 import { Recipe } from 'src/app/core/services/recipes/recipe';
 import { addTofavList, removeFromfavList, usefavList } from 'src/app/core/stores/favoriteRecipes.store';
@@ -19,7 +19,7 @@ import { HttpErrorResponse } from '@angular/common/http';
   templateUrl: './recipe-detail.component.html',
   styleUrls: ['./recipe-detail.component.scss'],
   standalone: true,
-  imports: [IonSkeletonText, IonSpinner,IonThumbnail, ErrorMessagesComponent, TimeAgoPipe, ReactiveFormsModule, FormsModule, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonCardSubtitle, IonInfiniteScroll, IonInfiniteScrollContent, IonSegment, IonSegmentButton, IonSegmentView, IonSegmentContent, IonChip, IonTitle, IonBackButton, IonFab, IonImg, IonSearchbar, IonModal, IonHeader, IonToolbar, IonButtons, IonAvatar, IonLabel, IonItem, IonList, IonButton, IonCol, IonGrid, IonRow, IonIcon, IonText, CommonModule, IonContent, IonFabButton, StarRatingComponent]
+  imports: [IonSkeletonText, IonSpinner, IonThumbnail, ErrorMessagesComponent, TimeAgoPipe, ReactiveFormsModule, FormsModule, IonCardContent, IonAccordion, IonAccordionGroup, IonBackButton, IonHeader, IonToolbar, IonButtons, IonAvatar, IonLabel, IonItem, IonButton, IonIcon, CommonModule, IonContent, IonFabButton, StarRatingComponent]
 })
 export class RecipeDetailComponent  implements OnInit {
   recipeId!: number;
@@ -50,11 +50,11 @@ export class RecipeDetailComponent  implements OnInit {
   });
 
   constructor(private alertController: AlertController, private fb: FormBuilder, private recipeService: Recipe, private el: ElementRef, private route: ActivatedRoute, private router: Router) { 
-    addIcons({ heart, heartOutline, timeOutline, restaurantOutline, chatbubbleOutline });
+    addIcons({ heart, heartOutline, timeOutline, restaurantOutline, chatbubbleOutline, star, starOutline });
 
     this.commentForm = this.fb.group({
       recipe_id: [''],
-      info: ['', [Validators.required, Validators.minLength(20), Validators.maxLength(500)]],
+      info: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(500)]],
       score: ['', [Validators.required, Validators.min(1), Validators.max(5)]],
     });
   }

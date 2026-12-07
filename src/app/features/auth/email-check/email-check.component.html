@@ -1,34 +1,26 @@
-<ion-content [fullscreen]="true">
-<ion-header class="ion-no-border">
+<ion-content [fullscreen]="true" class="auth-content">
+  <ion-header class="ion-no-border">
     <ion-toolbar>
       <ion-buttons slot="start">
-        <ion-back-button mode="md" defaultHref="/" text=""></ion-back-button>
+        <ion-back-button mode="md" defaultHref="/" text="" icon="chevron-back-outline" class="soft-back"></ion-back-button>
       </ion-buttons>
     </ion-toolbar>
   </ion-header>
-  <ion-grid>
-    <ion-label color="white" class="ion-margin">
-      Recuperar cuenta
-    </ion-label>
-    <h4 class="info ion-margin">Ingresa tu correo para poder enviarte un código de autenticación.</h4>
-  </ion-grid>
 
-  <ion-row>
-    <ion-list lines="full">
-      <ion-item-group class="ion-margin-horizontal ion-margin-bottom">
-        <form [formGroup]="emailForm" (ngSubmit)="onSubmit()">
-        
-        <ion-item lines="none">
-          <ion-label position="stacked">Correo electronico</ion-label>
-          <input formControlName="email" type="email" placeholder="ejemplo@gmail.com">
-          <app-error-messages [control]="getControl('email')" label="Este campo"></app-error-messages>
-        </ion-item>
-        
-        <ion-button type="submit" [disabled]="loading()" size="large" class="btnCustom" expand="block">Enviar código</ion-button>
-      </form>
+  <div class="app-hero">
+    <div class="app-badge"><ion-icon name="mail-outline"></ion-icon></div>
+    <h1>Recuperar cuenta</h1>
+    <p>Ingresa tu correo para poder enviarte un código de autenticación.</p>
+  </div>
 
-      </ion-item-group>
-    </ion-list>
-  </ion-row>
+  <form [formGroup]="emailForm" (ngSubmit)="onSubmit()" class="app-card">
+    <div class="app-field">
+      <label>Correo electrónico</label>
+      <input formControlName="email" type="email" placeholder="ejemplo@gmail.com" autocomplete="email">
+      <app-error-messages [control]="getControl('email')" label="Este campo"></app-error-messages>
+    </div>
+
+    <ion-button type="submit" [disabled]="loading()" expand="block" class="app-btn">Enviar código</ion-button>
+    <p class="recaptcha-legal">Este sitio está protegido por reCAPTCHA y se aplican la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de Privacidad</a> y las <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Condiciones del Servicio</a> de Google.</p>
+  </form>
 </ion-content>
-  

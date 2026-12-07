@@ -1,22 +1,50 @@
-<ion-header class="ion-no-border" mode="ios">
-  <ion-toolbar class="wrapper">
-    <ion-item lines="none">
-    <!-- <ion-buttons slot="start">
-        <ion-back-button defaultHref="/" text=""></ion-back-button>
-      </ion-buttons> -->
-      <ion-label>
-        <p>Notificaciones</p>
-      </ion-label>
-
-      <ion-button (click)="markAllAsRead()" [disabled]="loadingMarkAll() || loading()" size="medium" shape="round">
+<ion-header class="ion-no-border app-header" mode="ios">
+  <ion-toolbar>
+    <ion-buttons slot="end" class="notif-slot">
+      <ion-button class="header-action" (click)="markAllAsRead()" [disabled]="loadingMarkAll() || loading()" aria-label="Marcar todas como leídas">
         <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
       </ion-button>
-    </ion-item>
+    </ion-buttons>
+    <div class="app-page-head">
+      <div>
+        <h1 class="app-page-title">Notificaciones</h1>
+        <p class="app-page-sub">Mantente al día con tu comunidad</p>
+      </div>
+    </div>
   </ion-toolbar>
 </ion-header>
-
-<ion-content class="hide-scrollbar">
-  <ion-list lines="none">
+<ion-content class="hide-scrollbar page-content">
+  @switch (pushState()) {
+    @case ('default') {
+      <div class="push-banner">
+        <ion-icon name="notifications-outline"></ion-icon>
+        <div class="push-banner-text">
+          <strong>Activa las notificaciones</strong>
+          <span>Entérate al instante cuando comenten tus recetas, aunque no tengas la app abierta.</span>
+        </div>
+        <ion-button size="small" (click)="enablePush()" [disabled]="enablingPush()">Activar</ion-button>
+      </div>
+    }
+    @case ('needs-install') {
+      <div class="push-banner">
+        <ion-icon name="notifications-off-outline"></ion-icon>
+        <div class="push-banner-text">
+          <strong>Instala la app para recibir avisos</strong>
+          <span>En iPhone toca Compartir → "Agregar a pantalla de inicio" y abre Recetario desde ahí.</span>
+        </div>
+      </div>
+    }
+    @case ('denied') {
+      <div class="push-banner">
+        <ion-icon name="notifications-off-outline"></ion-icon>
+        <div class="push-banner-text">
+          <strong>Notificaciones bloqueadas</strong>
+          <span>Actívalas en los ajustes de tu dispositivo para esta app.</span>
+        </div>
+      </div>
+    }
+  }
+  <ion-list lines="full" class="app-list cards">
 
   @defer (when !loading()) {
     @if (groupedComments().today.length) {
@@ -75,11 +103,10 @@
     
       @if ((!allComments()?.length || allComments() === null) && (!allApprove()?.length || allApprove() === null)) 
       {
-        <ion-item>
-          <div class="emptyContainer">
-            <h4>No tienes notificaciones...</h4>
-          </div>
-        </ion-item>
+        <div class="app-empty">
+          <h4>No tienes notificaciones</h4>
+          <p>Aquí verás comentarios y respuestas a tus solicitudes.</p>
+        </div>
       }
 
     @if (groupedComments().older.length) {

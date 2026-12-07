@@ -1,7 +1,9 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { environment } from 'src/environments/environment';
 
 declare var PusherPushNotifications: any;
+
+export type PushState = 'unsupported' | 'needs-install' | 'default' | 'granted' | 'denied';
 
 @Injectable({
   providedIn: 'root'
@@ -9,7 +11,23 @@ declare var PusherPushNotifications: any;
 export class PushService {
   private beamsClient: any;
 
+  readonly state = signal<PushState>(this.detectState());
+
   constructor() {}
+
+  private detectState(): PushState {
+    const ua = navigator.userAgent;
+    const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const standalone = (navigator as any).standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+
+    if (isIos && !standalone) return 'needs-install';
+    if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return 'unsupported';
+    return Notification.permission as PushState;
+  }
+
+  public refresh() {
+    this.state.set(this.detectState());
+  }
 
   private loadBeamsScript(): Promise<void> {
     return new Promise((resolve, reject) => {
@@ -27,7 +45,7 @@ export class PushService {
     });
   }
 
-  public async init(userId: string) {
+  private async subscribe(userId: string, retry = true): Promise<void> {
     try {
       await this.loadBeamsScript();
 
@@ -37,33 +55,63 @@ export class PushService {
         return;
       }
 
-      if (Notification.permission !== 'granted') {
-        const permission = await Notification.requestPermission();
-        if (permission !== 'granted') return;
-      }
-
       this.beamsClient = new Beams.Client({
         instanceId: environment.pusher.instanceId
       });
 
       await this.beamsClient.start();
       await this.beamsClient.addDeviceInterest(`user-${userId}`);
-
-      //console.log('✅ Beams inicializado y suscrito al usuario', userId);
-
-    } catch (error) {
-      console.error('❌ Error inicializando Beams:', error);
+    } catch (error: any) {
+      const is401 = /401|Token error|not registered/i.test(String(error?.message ?? error));
+      if (retry && is401) {
+        await this.resetLocalSubscription();
+        return this.subscribe(userId, false);
+      }
+      console.error('Error inicializando Beams:', error);
     }
+  }
+
+  private async resetLocalSubscription() {
+    try {
+      if (this.beamsClient) {
+        await this.beamsClient.clearAllState();
+      }
+    } catch {}
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      const sub = await reg?.pushManager.getSubscription();
+      await sub?.unsubscribe();
+    } catch {}
+  }
+
+  public async init(userId: string) {
+    this.refresh();
+    if (this.state() !== 'granted') return;
+    await this.subscribe(userId);
+  }
+
+  public async enable(userId: string): Promise<PushState> {
+    if (!('Notification' in window)) {
+      this.refresh();
+      return this.state();
+    }
+
+    const permission = await Notification.requestPermission();
+    this.refresh();
+
+    if (permission === 'granted') {
+      await this.subscribe(userId);
+    }
+    return this.state();
   }
 
   public async clear() {
     try {
       if (this.beamsClient) {
         await this.beamsClient.clearAllState();
-        console.log('🧹 Pusher Beams limpiado correctamente');
       }
     } catch (error) {
-      console.error('❌ Error limpiando Beams:', error);
+      console.error('Error limpiando Beams:', error);
     }
   }
 }

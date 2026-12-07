@@ -1,21 +1,11 @@
-// This file can be replaced during build by using the `fileReplacements` array.
-// `ng build` replaces `environment.ts` with `environment.prod.ts`.
-// The list of file replacements can be found in `angular.json`.
-
 export const environment = {
-  apiUrlBase: "https://iceli.site/api/",
+  apiUrlBase: "http://localhost:8000/api/",
   pusher: {
-    instanceId: '7bf3ae47-992b-4da3-b76d-cb1285d78fa4',
-    key: '08e5dc962b28efd9f48a'
+    instanceId: 'bd7458f3-6383-4574-88ac-d623f83cc13d',
+    key: '47ac7aa9aa95be9f7668',
+    cluster: 'us2'
   },
+  // Clave de sitio de reCAPTCHA v3. Registrar localhost en la consola de Google.
+  recaptchaSiteKey: '6Lcz6D8uAAAAAI5sweP3m3A84Kjowg9Gx72SX8Y1',
   production: false
 };
-
-/*
- * For easier debugging in development mode, you can import the following file
- * to ignore zone related error stack frames such as `zone.run`, `zoneDelegate.invokeTask`.
- *
- * This import should be commented out in production mode because it will have a negative impact
- * on performance if an error is thrown.
- */
-// import 'zone.js/plugins/zone-error';  // Included with Angular CLI.

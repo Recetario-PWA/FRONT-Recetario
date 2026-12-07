@@ -6,6 +6,7 @@ import { IonSearchbar, IonHeader, IonLabel, IonToolbar, IonItem, IonContent, Ion
 import { addIcons } from 'ionicons';
 import { chevronForwardOutline, personOutline, restaurantOutline, settingsOutline, logOutOutline, chatbubblesOutline, moonOutline } from 'ionicons/icons';
 import { Auth } from 'src/app/core/services/auth';
+import { Theme } from 'src/app/core/services/theme';
 import { currentUser, userInfoLoading } from 'src/app/core/stores/auth.store';
 import { clearfavList } from 'src/app/core/stores/favoriteRecipes.store';
 
@@ -14,10 +15,9 @@ import { clearfavList } from 'src/app/core/stores/favoriteRecipes.store';
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss'],
   standalone: true,
-  imports: [IonSkeletonText, IonThumbnail, CommonModule, RouterModule, FormsModule, IonToggle, IonIcon, IonList, IonButton, IonText, IonContent, IonItem, IonToolbar, IonHeader, IonLabel, IonAvatar]
+  imports: [IonSkeletonText, IonThumbnail, CommonModule, RouterModule, FormsModule, IonToggle, IonIcon, IonList, IonContent, IonItem, IonLabel, IonAvatar]
 })
 export class DashboardComponent  implements OnInit {
-  paletteToggle = false;
   public user = computed(() => currentUser());
   loadingUser = computed(() => userInfoLoading());
 
@@ -27,35 +27,11 @@ export class DashboardComponent  implements OnInit {
     '39 tipos de gays': 'assets/img/avatarG.png'
   }
 
-  constructor(private router: Router, private authServive: Auth, private navCtrl: NavController, private loadingCtrl: LoadingController) {
+  constructor(private router: Router, private authServive: Auth, private navCtrl: NavController, private loadingCtrl: LoadingController, public theme: Theme) {
     addIcons({ chevronForwardOutline, personOutline, restaurantOutline, settingsOutline, logOutOutline, chatbubblesOutline, moonOutline }); 
   }
 
-  ngOnInit() {
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
-
-    // Initialize the dark palette based on the initial
-    // value of the prefers-color-scheme media query
-    this.initializeDarkPalette(prefersDark.matches);
-
-  // Listen for changes to the prefers-color-scheme media query
-    prefersDark.addEventListener('change', (mediaQuery) => this.initializeDarkPalette(mediaQuery.matches));
-  }
-
-    initializeDarkPalette(isDark: boolean) {
-    this.paletteToggle = isDark;
-    this.toggleDarkPalette(isDark);
-  }
-
-  // Listen for the toggle check/uncheck to toggle the dark palette
-  toggleChange(event: CustomEvent) {
-    this.toggleDarkPalette(event.detail.checked);
-  }
-
-
-  toggleDarkPalette(shouldAdd: boolean) {
-    document.documentElement.classList.toggle('ion-palette-dark', shouldAdd);
-  }
+  ngOnInit() {}
 
   goToPage(page: string) {
     this.router.navigateByUrl(`/dashboard/${page}`);

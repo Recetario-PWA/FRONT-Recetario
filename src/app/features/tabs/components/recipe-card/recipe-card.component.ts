@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, Input, OnInit, signal } from '@angular/core';
 import { IonCard, IonItem, IonLabel, IonText, IonIcon, IonImg, IonThumbnail, IonButton, NavController } from "@ionic/angular/standalone";
 import { addIcons } from 'ionicons';
-import { timeOutline, star, heart, heartOutline } from 'ionicons/icons';
+import { timeOutline, restaurantOutline, star, heart, heartOutline } from 'ionicons/icons';
 import { take, timeout } from 'rxjs';
 import { Recipe } from 'src/app/core/services/recipes/recipe';
 import { addTofavList, removeFromfavList, usefavList } from 'src/app/core/stores/favoriteRecipes.store';
@@ -26,7 +26,7 @@ export class RecipeCardComponent  implements OnInit {
   isInFavList = computed(() => this.favs().includes(this.recipe_id));
 
   constructor(private navCtrl: NavController) { 
-    addIcons({ timeOutline, star, heart, heartOutline });
+    addIcons({ timeOutline, restaurantOutline, star, heart, heartOutline });
   }
 
   toggleFav() {

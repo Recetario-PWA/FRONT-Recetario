@@ -1,108 +1,111 @@
-ion-content {
-  --background: none;
+ion-content.welcome-content {
+  --background: #0e0e13;
+}
+
+/* Foto a pantalla completa con degradado para dar contraste al texto */
+.welcome-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    linear-gradient(to top, rgba(10, 10, 18, 0.92) 0%, rgba(10, 10, 18, 0.35) 55%, rgba(10, 10, 18, 0.15) 100%),
+    url("/assets/img/1.webp") no-repeat center center / cover;
+}
+
+.welcome-wrap {
   position: relative;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
-
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0.1)),
-      url("/assets/img/1.webp") no-repeat center center / cover;
-    z-index: -1;
-  }
+  justify-content: space-between;
 }
 
-.top-label {
-  position: absolute;
-  top: 1rem;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 0.8rem;
-  color: var(--text-principal);
-  opacity: 0.5;
-  font-weight: 500;
-  z-index: 10;
+/* Marca arriba */
+.welcome-top,
+.welcome-sheet {
+  position: relative;
+  z-index: 1;
 }
 
-.content {
-  display: flex;
-  flex-direction: column;
-  margin-top: auto;
-  align-items: center;
-  padding: 1.5rem 2rem;
+.welcome-top {
+  padding: calc(var(--ion-safe-area-top, 0px) + 24px) 20px 0;
 
-  .heading {
-    text-align: center;
-    margin-bottom: 2rem;
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
 
-    h1 {
-      font-size: 2.25rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      margin-bottom: 1rem;
-      color: white;
-    }
-
-    p {
-      font-size: 1rem;
-      margin: 0;
-      color: white;
+    ion-icon {
+      font-size: 1.1rem;
+      color: var(--ion-color-primary);
     }
   }
 }
 
-ion-footer {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  background: transparent;
+/* Hoja de acciones (siempre sobre la foto, igual en claro y oscuro) */
+.welcome-sheet {
+  margin: 0 12px calc(var(--ion-safe-area-bottom, 0px) + 12px);
+  padding: 28px 22px 22px;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(20, 20, 30, 0.55);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   text-align: center;
+  color: #fff;
 
-  .footer-content {
-    padding: 1rem 2rem;
+  h1 {
+    margin: 0;
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
 
-    .heading h1 {
-      font-size: 2.25rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      margin-bottom: 1rem;
-      color: white;
-    }
-
-    .heading p {
-      font-size: 1rem;
-      margin: 0;
-      color: white;
-    }
-
-    .actions {
-      margin-top: 1rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-
-      .login {
-        width: 90%;
-        max-width: 400px;
-        font-size: 1rem;
-        font-weight: 600;
-        color: white;
-        text-transform: none;
-        margin-bottom: 1rem;
-      }
-
-      a {
-        text-decoration: none;
-        font-size: 1rem;
-        color: white;
-        font-weight: 500;
-      }
-    }
+  p {
+    margin: 10px auto 0;
+    max-width: 320px;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.82);
   }
 }
 
+.welcome-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 26px;
+
+  .w-btn {
+    margin: 0;
+    min-height: 54px;
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: none;
+    --border-radius: 16px;
+
+    &.primary {
+      --background: var(--ion-color-primary);
+      --color: #ffffff;
+      --box-shadow: 0 8px 20px rgba(137, 138, 196, 0.45);
+    }
+
+    &.ghost {
+      --color: #fff;
+      --border-color: rgba(255, 255, 255, 0.55);
+      --border-width: 1.5px;
+      --background: transparent;
+    }
+  }
+}

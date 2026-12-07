@@ -1,57 +1,51 @@
-<ion-header class="ion-no-border" mode="ios">
-  <ion-toolbar class="wrapper">
-    <ion-item lines="none">
-      <ion-buttons slot="start">
-        <ion-back-button mode="md" defaultHref="/tabs/dashboard" text=""></ion-back-button>
-      </ion-buttons>
-      <ion-label>
-        <p>Mis recetas</p>
-      </ion-label>
-    </ion-item>
-    <ion-searchbar [value]="searchBar()" (input)="searchBar.set($any($event.target).value)" class="custom-searchbar" (ionClear)="searchBar.set('')" debounce="800" inputmode="search" mode="ios" placeholder="Buscar receta"></ion-searchbar>
+<ion-header class="ion-no-border app-header" mode="ios">
+  <ion-toolbar>
+    <ion-buttons slot="start" class="app-back-slot">
+      <ion-back-button mode="md" defaultHref="/tabs/dashboard" text="" icon="chevron-back-outline" class="soft-back"></ion-back-button>
+    </ion-buttons>
+    <div class="app-page-head">
+      <div>
+        <h1 class="app-page-title">Mis recetas</h1>
+        <p class="app-page-sub">Las recetas que has publicado</p>
+      </div>
+    </div>
+
+    <ion-searchbar [value]="searchBar()" (input)="searchBar.set($any($event.target).value)" class="app-searchbar" (ionClear)="searchBar.set('')" debounce="800" inputmode="search" mode="ios" placeholder="Buscar receta"></ion-searchbar>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="hide-scrollbar">
- <ion-row class="ion-margin">
-  @defer (when !loading()) {
-    @for (recipe of filteredRecipes(); track recipe.id) {
-      <ion-col sizeLg="3" sizeMd="4" sizeSm="6" sizeXl="3" sizeXs="6">
-        <app-my-recipe-card (cardAction)="openActionSheet(recipe.id)" [recipe_id]="recipe.id" [title]="recipe.title" [rating]="recipe.averageScore" [cooking_time]="recipe.prep_time" [image_url]="recipe.image_path"></app-my-recipe-card>
-      </ion-col>
-    } @empty {
-      @if (recipes().length === 0) { 
-        <ion-col class="ion-text-center ion-padding">
-          <div>
-            <h4>Parece que la cocina está vacía 😔</h4>
-          </div>
+<ion-content class="hide-scrollbar page-content">
+  <ion-row class="app-grid">
+    @defer (when !loading()) {
+      @for (recipe of filteredRecipes(); track recipe.id) {
+        <ion-col sizeLg="3" sizeMd="4" sizeSm="6" sizeXl="3" sizeXs="6">
+          <app-my-recipe-card (cardAction)="openActionSheet(recipe.id)" [recipe_id]="recipe.id" [title]="recipe.title" [rating]="recipe.averageScore" [cooking_time]="recipe.prep_time" [servings]="recipe.servings" [image_url]="recipe.image_path"></app-my-recipe-card>
         </ion-col>
-      } @else {
-        <ion-col class="ion-text-center ion-padding">
-          <div>
-            <h4>No encontramos coincidencias 🔍</h4>
+      } @empty {
+        @if (recipes().length === 0) {
+          <div class="app-empty">
+            <h4>Aún no has publicado recetas</h4>
+            <p>Usa el botón central para crear la primera.</p>
+          </div>
+        } @else {
+          <div class="app-empty">
+            <h4>No encontramos coincidencias</h4>
+            <p>Prueba con otra búsqueda.</p>
+          </div>
+        }
+      }
+    } @placeholder {
+      @for (skeleton of skeletons; track $index) {
+        <ion-col sizeLg="3" sizeMd="4" sizeSm="6" sizeXl="3" sizeXs="6">
+          <div class="skeleton-card">
+            <ion-skeleton-text [animated]="true" class="sk-img"></ion-skeleton-text>
+            <ion-skeleton-text [animated]="true" style="width: 75%; height: 0.9rem; margin: 12px 12px 6px;"></ion-skeleton-text>
+            <ion-skeleton-text [animated]="true" style="width: 40%; height: 0.75rem; margin: 0 12px 12px;"></ion-skeleton-text>
           </div>
         </ion-col>
       }
     }
-  } @placeholder {
-    @for (skeleton of skeletons; track $index) {
-      <ion-col sizeLg="3" sizeMd="4" sizeSm="6" sizeXl="3" sizeXs="6">
-        <ion-card>
-          <ion-thumbnail>
-            <ion-skeleton-text [animated]="true"></ion-skeleton-text>
-              <ion-item lines="none">
-                <ion-label>
-                  <ion-skeleton-text [animated]="true" style="width: 80%;"></ion-skeleton-text>
-                  <ion-skeleton-text [animated]="true" style="width: 35%; margin-top: 0.5rem;"></ion-skeleton-text>
-                </ion-label>
-            </ion-item>
-          </ion-thumbnail>
-        </ion-card>
-      </ion-col>
-    }
-  }
- </ion-row>
+  </ion-row>
 
   <ion-action-sheet
     [isOpen]="isActionSheetOpen"
@@ -62,4 +56,3 @@
     (didDismiss)="setOpen($event)"
   ></ion-action-sheet>
 </ion-content>
-

@@ -1,222 +1,147 @@
-<ion-content [fullscreen]="true" class="hide-scrollbar">
+<ion-content [fullscreen]="true" class="hide-scrollbar detail-content">
+  <!-- Botones sobre la imagen -->
   <ion-header class="ion-no-border" slot="fixed" mode="ios">
     <ion-toolbar>
       <ion-buttons slot="start">
-        <ion-back-button mode="md" default-href="#"></ion-back-button>
+        <ion-back-button mode="md" default-href="#" class="glass-btn"></ion-back-button>
       </ion-buttons>
       <ion-buttons slot="end">
-        <ion-fab-button (click)="toggleFav()" class="addFavBtn" size="small">
-          <ion-icon *ngIf="isInFavList()" name="heart" color="light"></ion-icon>
+        <ion-fab-button (click)="toggleFav()" class="addFavBtn glass-btn" size="small">
+          <ion-icon *ngIf="isInFavList()" name="heart" color="danger"></ion-icon>
           <ion-icon *ngIf="!isInFavList()" name="heart-outline"></ion-icon>
         </ion-fab-button>
       </ion-buttons>
     </ion-toolbar>
   </ion-header>
 
-    <div class="bg" [style.background-image]="'url(' + recipe.image_path + ')'">
-      <ion-modal
-        #modal
-        [isOpen]="true"
-        [initialBreakpoint]="0.72"
-        [breakpoints]="[1, 0.72]"
-        [backdropDismiss]="false"
-        [backdropBreakpoint]="1"
-        [expandToScroll]="false"
-        mode="ios"
-      >
-        <ng-template>
-        @defer (when !loadingRecipe()) {
-          <ion-content class="ion-padding">
-            <ion-item lines="none" class="ion-margin-top">
-              <ion-text class="title">{{ recipe.title }}</ion-text>
-            </ion-item>
-              <div class="rating ion-margin-start">
-                <ion-icon name="star" color="warning"></ion-icon>
-                {{ averageScore().toFixed(1) }}
-              </div>
-            <ion-item lines="none">
-              <div class="infoRecipe">
-                <div class="time-container" slot="start">
-                  <ion-icon name="time-outline"></ion-icon>
-                  <ion-text class="timeText">Tiempo: {{ recipe.prep_time }}</ion-text>
-                </div>
-                <div class="time-container">
-                  <ion-icon name="restaurant-outline"></ion-icon>
-                  <ion-text class="timeText">Porciones: {{ recipe.servings }}</ion-text>
-                </div>
-              </div>
-            </ion-item>
-            <ion-item lines="full" class="userInfo">
-              <ion-avatar slot="start">
-                <img alt="Profile photo" [src]="getIcon(recipe.user?.gender)" />
-              </ion-avatar>
-              <ion-label class="userName">{{ recipe.user?.user_name }}</ion-label>
-            </ion-item>
-            <ion-item lines="full">
-              <div class="segmentedContainer">
-                <ion-segment mode="ios" value="default"> 
-                  <ion-segment-button value="default" content-id="ingredients">
-                    <ion-label>Ingredientes</ion-label>
-                  </ion-segment-button>
-                  <ion-segment-button value="steps" content-id="steps">
-                    <ion-label>Preparación</ion-label>
-                  </ion-segment-button>
-                </ion-segment>
-                <ion-segment-view class="ion-margin-top">
-                  <ion-segment-content id="ingredients">
-                    @for (ingredient of ingredientsList; track $index; let i = $index) {
-                      <ion-item lines="none">
-                        <div class="ingredient-marker-container">
-                          <div class="ingredient-marker"></div>
-                          <ion-label lang="es">{{ ingredient }}</ion-label>
-                        </div>
-                      </ion-item>
-                    }
-                  </ion-segment-content>
-                  <ion-segment-content id="steps">
-                    @for (instruction of instructionsList; track $index; let i = $index) {
-                      <div class="numbered-callout">
-                        <div class="number-circle">{{ i + 1 }}</div>
-                        <p class="callout-text" lang="es">
-                          {{ instruction }}.
-                        </p>
-                      </div>
-                    }
-                  </ion-segment-content>
-                </ion-segment-view>
-              </div>
-            </ion-item>
-            <div class="addCommentContainer ion-margin">
-              <form [formGroup]="commentForm" (ngSubmit)="onSubmit()">
-                <div class="inputContainer">
-                  <ion-label>Calificación</ion-label>
-                  <app-star-rating [rating]="selectedRating()" (ratingChanged)="onRatingChange($event)"></app-star-rating>
-                </div>
-                <app-error-messages label="Este campo" [control]="getControl('score')"></app-error-messages>
+  <!-- Imagen de fondo (queda fija mientras la hoja sube sobre ella) -->
+  <div class="hero" [style.background-image]="recipe.image_path ? 'url(' + recipe.image_path + ')' : null"></div>
 
-                <div class="inputContainer">
-                  <ion-label>Comentario</ion-label>
-                  <textarea formControlName="info" autocapitalize="on" wrap="hard" minlength="20" maxlength="1000" spellcheck="true" rows="5" placeholder="Redacta tu comentario"></textarea>
-                </div>
-                <app-error-messages label="Este campo" [control]="getControl('info')"></app-error-messages>
+  <!-- Hoja fija: no se puede arrastrar hacia abajo, solo se hace scroll -->
+  <section class="sheet">
+    @defer (when !loadingRecipe()) {
+      <div class="title-row">
+        <h1 class="title">{{ recipe.title }}</h1>
+        <div class="rating-chip">
+          <ion-icon name="star" color="warning"></ion-icon>
+          {{ averageScore().toFixed(1) }}
+        </div>
+      </div>
 
-                <ion-button [disabled]="loading()" type="submit" class="customBtn">
-                  <ion-icon name="chatbubble-outline" slot="start"></ion-icon>
-                  {{ loading() ? 'Agregando...' : 'Agregar comentario' }}
-                </ion-button>
-              </form>
+      <div class="chips">
+        <span class="chip"><ion-icon name="time-outline"></ion-icon>{{ recipe.prep_time }}</span>
+        <span class="chip"><ion-icon name="restaurant-outline"></ion-icon>{{ recipe.servings }} porciones</span>
+      </div>
+
+      <div class="author">
+        <ion-avatar>
+          <img alt="Profile photo" [src]="getIcon(recipe.user?.gender)" />
+        </ion-avatar>
+        <span class="userName">{{ recipe.user?.user_name }}</span>
+      </div>
+
+      <ion-accordion-group [multiple]="true" [value]="['ingredients', 'steps']" class="recipe-accordion">
+        <ion-accordion value="ingredients">
+          <ion-item slot="header" lines="none">
+            <ion-label class="acc-title">Ingredientes</ion-label>
+          </ion-item>
+          <div slot="content" class="acc-content">
+            @for (ingredient of ingredientsList; track $index) {
+              <div class="ingredient-row">
+                <div class="ingredient-marker"></div>
+                <span lang="es">{{ ingredient }}</span>
+              </div>
+            }
+          </div>
+        </ion-accordion>
+
+        <ion-accordion value="steps">
+          <ion-item slot="header" lines="none">
+            <ion-label class="acc-title">Preparación</ion-label>
+          </ion-item>
+          <div slot="content" class="acc-content">
+            @for (instruction of instructionsList; track $index; let i = $index) {
+              <div class="step-row">
+                <div class="number-pill">{{ i + 1 }}</div>
+                <p class="step-text" lang="es">{{ instruction }}.</p>
+              </div>
+            }
+          </div>
+        </ion-accordion>
+      </ion-accordion-group>
+
+      <!-- Agregar comentario -->
+      <div class="addCommentContainer">
+        <form [formGroup]="commentForm" (ngSubmit)="onSubmit()">
+          <div class="inputContainer">
+            <ion-label>Calificación</ion-label>
+            <app-star-rating [rating]="selectedRating()" (ratingChanged)="onRatingChange($event)"></app-star-rating>
+          </div>
+          <app-error-messages label="Este campo" [control]="getControl('score')"></app-error-messages>
+
+          <div class="inputContainer">
+            <ion-label>Comentario</ion-label>
+            <textarea formControlName="info" autocapitalize="on" wrap="hard" minlength="20" maxlength="1000" spellcheck="true" rows="5" placeholder="Redacta tu comentario"></textarea>
+          </div>
+          <app-error-messages label="Este campo" [control]="getControl('info')"></app-error-messages>
+
+          <ion-button [disabled]="loading()" type="submit" expand="block" class="app-btn customBtn">
+            <ion-icon name="chatbubble-outline" slot="start"></ion-icon>
+            {{ loading() ? 'Agregando...' : 'Agregar comentario' }}
+          </ion-button>
+        </form>
+      </div>
+
+      <h2 class="comments-title">Comentarios ({{ comments().length }})</h2>
+
+      <div class="comments-list">
+        @for (comment of comments(); track comment.id) {
+          <div class="commentContainer" [id]="'comment-' + comment.id">
+            <div class="commentWrapper">
+              <ion-item lines="none">
+                <ion-avatar slot="start">
+                  <img [src]="getIcon(comment.user.gender)" alt="avatar" />
+                </ion-avatar>
+                <ion-label>
+                  <h2>{{ comment.user.user_name }}</h2>
+                  <p class="comment-time">{{ comment.created_at | timeAgo }}</p>
+                </ion-label>
+              </ion-item>
+
+              <ion-card-content>
+                <div class="comment-rating">
+                  <ion-icon
+                    *ngFor="let star of [1,2,3,4,5]"
+                    [name]="star <= comment.score ? 'star' : 'star-outline'"
+                    color="warning">
+                  </ion-icon>
+                </div>
+                <p>{{ comment.content }}</p>
+              </ion-card-content>
             </div>
-
-            <ion-item lines="none">
-              <ion-text class="comment">Comentarios ({{ comments().length }})</ion-text>
-            </ion-item>
-
-            <ion-list class="ion-margin-top">
-              @for (comment of comments(); track comment.id) {
-                <div class="commentContainer" [id]="'comment-' + comment.id">
-                  <div class="commentWrapper">
-                    <ion-item lines="none">
-                      <ion-avatar slot="start">
-                        <img alt="Profile photo" [src]="getIcon(comment.user.gender)" alt="avatar" />
-                      </ion-avatar>
-                      <ion-label>
-                        <h2>{{ comment.user.user_name }}</h2>
-                        <p class="comment-time">{{ comment.created_at | timeAgo }}</p>
-                      </ion-label>
-                    </ion-item>
-                  
-                    <ion-card-content>
-                    <div class="comment-rating" style="display: flex; gap: 3px; margin-bottom: 0.5rem;">
-                      <ion-icon 
-                        *ngFor="let star of [1,2,3,4,5]" 
-                        [name]="star <= comment.score ? 'star' : 'star-outline'" 
-                        color="warning">
-                      </ion-icon>
-                    </div>
-                      <p>{{ comment.content }}</p>
-                    </ion-card-content>
-                  </div>
-                </div>
-              } @empty {
-                <div class="ion-margin ion-text-center">
-                  <p>Todavía no hay comentarios… ¡anímate a ser el primero! 🍳✨</p>
-                </div>
-              }
-            </ion-list>
-            <!--<ion-infinite-scroll (ionInfinite)="onIonInfinite($event)" class="ion-margin-top">
-              <ion-infinite-scroll-content loadingText="Cargando comentarios..." loadingSpinner="dots"></ion-infinite-scroll-content>
-            </ion-infinite-scroll>-->
-                      
-          </ion-content>
-        } @placeholder {
-            <ion-content class="ion-padding">
-              <ion-item lines="none" class="ion-margin-top">
-                <ion-skeleton-text [animated]="true" style="width: 100%; height: 12px"></ion-skeleton-text>
-              </ion-item>
-                <div class="rating ion-margin-start">
-                  <ion-icon name="star" color="warning"></ion-icon>
-                  <ion-skeleton-text [animated]="true" style="width: 40px"></ion-skeleton-text>
-                </div>
-              <ion-item lines="none">
-                <div class="infoRecipe">
-                  <div class="time-container" slot="start">
-                    <ion-icon name="time-outline"></ion-icon>
-                    <ion-skeleton-text [animated]="true" style="width: 80px"></ion-skeleton-text>
-                  </div>
-                  <div class="time-container">
-                    <ion-icon name="restaurant-outline"></ion-icon>
-                    <ion-skeleton-text [animated]="true" style="width: 80px"></ion-skeleton-text>
-                  </div>
-                </div>
-              </ion-item>
-              <ion-item lines="full" class="userInfo">
-                <ion-thumbnail slot="start" class="ion-margin-bottom">
-                  <ion-skeleton-text [animated]="true"></ion-skeleton-text>
-                </ion-thumbnail>
-                <ion-skeleton-text [animated]="true" style="width: 100%"></ion-skeleton-text>
-              </ion-item>
-              <ion-item lines="full">
-                <div class="loadingContainer">
-                  <ion-spinner name="dots"></ion-spinner>
-                </div>
-              </ion-item>
-              <div class="addCommentContainer ion-margin">
-                <form [formGroup]="commentForm" (ngSubmit)="onSubmit()">
-                  <div class="inputContainer">
-                    <ion-label>Calificación</ion-label>
-                    <app-star-rating [rating]="selectedRating()" (ratingChanged)="onRatingChange($event)"></app-star-rating>
-                  </div>
-                  <app-error-messages label="Este campo" [control]="getControl('score')"></app-error-messages>
-
-                  <div class="inputContainer">
-                    <ion-label>Comentario</ion-label>
-                    <textarea formControlName="info" autocapitalize="on" wrap="hard" minlength="20" maxlength="1000" spellcheck="true" rows="5" placeholder="Redacta tu comentario"></textarea>
-                  </div>
-                  <app-error-messages label="Este campo" [control]="getControl('info')"></app-error-messages>
-
-                  <ion-button [disabled]="true" type="submit" class="customBtn">
-                    <ion-icon name="chatbubble-outline" slot="start"></ion-icon>
-                  Agregar comentario
-                  </ion-button>
-                </form>
-              </div>
-
-              <ion-item lines="none">
-                <ion-text class="comment">Comentarios ({{ comments().length }})</ion-text>
-              </ion-item>
-
-              <ion-list class="ion-margin-top">
-                <div class="loadingContainer">
-                  <ion-spinner name="dots"></ion-spinner>
-                </div>
-              </ion-list>
-              <!--<ion-infinite-scroll (ionInfinite)="onIonInfinite($event)" class="ion-margin-top">
-                <ion-infinite-scroll-content loadingText="Cargando comentarios..." loadingSpinner="dots"></ion-infinite-scroll-content>
-              </ion-infinite-scroll>-->
-                        
-            </ion-content>
-          }
-        </ng-template>
-      </ion-modal>
-    </div>
+          </div>
+        } @empty {
+          <div class="ion-margin ion-text-center">
+            <p>Todavía no hay comentarios… ¡anímate a ser el primero!</p>
+          </div>
+        }
+      </div>
+    } @placeholder {
+      <div class="title-row">
+        <ion-skeleton-text [animated]="true" style="width: 65%; height: 1.6rem"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" style="width: 56px; height: 2rem; border-radius: 12px"></ion-skeleton-text>
+      </div>
+      <div class="chips">
+        <ion-skeleton-text [animated]="true" style="width: 90px; height: 2rem"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" style="width: 110px; height: 2rem"></ion-skeleton-text>
+      </div>
+      <div class="author">
+        <ion-thumbnail><ion-skeleton-text [animated]="true"></ion-skeleton-text></ion-thumbnail>
+        <ion-skeleton-text [animated]="true" style="width: 40%"></ion-skeleton-text>
+      </div>
+      <div class="loadingContainer">
+        <ion-spinner name="dots"></ion-spinner>
+      </div>
+    }
+  </section>
 </ion-content>

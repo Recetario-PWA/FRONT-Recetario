@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, NgZone, OnInit, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { IonHeader, IonToolbar, IonTitle, IonContent, IonItem, IonLabel, IonButton, IonImg, IonIcon, IonText, IonButtons,IonTextarea, IonList, IonInput, IonSpinner, IonBackButton, IonSkeletonText, LoadingController, AlertController, NavController } from "@ionic/angular/standalone";
+import { IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonImg, IonIcon, IonText, IonButtons, IonSpinner, IonBackButton, IonSkeletonText, LoadingController, AlertController, NavController } from "@ionic/angular/standalone";
 import { SensorCamera } from 'src/app/core/services/sensor-camera';
 import { addIcons } from 'ionicons';
 import { imageOutline, imagesOutline, cameraOutline, trashOutline } from 'ionicons/icons';
@@ -18,7 +18,7 @@ import heic2any from 'heic2any';
   standalone: true,
   templateUrl: './add-recipe.component.html',
   styleUrls: ['./add-recipe.component.scss'],
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, ErrorMessagesComponent, IonSkeletonText,IonButtons, IonBackButton, IonSpinner, IonInput, IonList, IonTextarea, IonText, IonIcon, IonImg, IonButton, CommonModule, FormsModule, ReactiveFormsModule, IonLabel, IonItem, IonContent, IonTitle, IonToolbar, IonHeader],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, ErrorMessagesComponent, IonSkeletonText,IonButtons, IonBackButton, IonSpinner, IonText, IonIcon, IonImg, IonButton, CommonModule, FormsModule, ReactiveFormsModule, IonContent, IonTitle, IonToolbar, IonHeader],
 })
 export class AddRecipeComponent  implements OnInit {
   photo: any | null = null;

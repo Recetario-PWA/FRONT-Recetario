@@ -1,3 +1,18 @@
+# Generado por el contenedor de desarrollo con los datos del cliente (dev.sh)
+/src/environments/environment.docker.ts
+
+# Secretos: nunca van en el front (todo lo que está aquí termina en el navegador del usuario)
+.env
+.env.*
+.dev.env
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*service-account*.json
+*credentials*.json
+
 # Specifies intentionally untracked files to ignore when using Git
 # http://git-scm.com/docs/gitignore
 

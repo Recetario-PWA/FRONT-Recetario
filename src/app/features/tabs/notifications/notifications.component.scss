@@ -1,29 +1,4 @@
-ion-header {
-  --background: white !important;
-  ion-toolbar.wrapper {
-    --background: white !important;
-    ion-item {
-      margin: 2.5vh 0;
-      ion-label {
-        font-size: 1rem;
-        color: var(--text-primary);
-        p {
-          margin-top: 0rem;
-          font-size: 1.5rem;
-          font-weight: 700;
-          color: var(--text-primary);
-        }
-      }
-      ion-button {
-        --background: var(--ion-color-primary);
-        ion-icon {
-          color: white;
-        }
-      }
-    }
-  }
-}
-
+/* Base compartida en src/global.scss (.app-header, .app-page-head, .app-list, .app-empty) */
 ion-content {
   --padding-bottom: 60px;
 
@@ -89,10 +64,6 @@ ion-content {
     --border-radius: 8px;
   }
 
-  ion-item.unread {
-    --background: var(--ion-color-light);
-  }
-
   ion-list {
     margin-bottom: 1rem;
   }
@@ -106,14 +77,53 @@ ion-content {
   }
 
   .notiContent {
-    font-family: "Quicksand", sans-serif;
+    font-family: var(--app-font);
   }
 }
 
-.emptyContainer {
-  width: 100%;
+
+ion-button.header-action {
+  --background: var(--ion-color-primary);
+  --color: var(--app-on-primary);
+  --border-radius: 14px;
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+}
+
+.notif-slot {
+  position: absolute;
+  top: calc(var(--ion-safe-area-top, 0px) + 20px);
+  right: 12px;
+  margin: 0;
+  z-index: 2;
+}
+
+/* Aviso para activar las notificaciones push */
+.push-banner {
   display: flex;
-  justify-content: center; 
   align-items: center;
-  padding: 1rem 0;         
+  gap: 12px;
+  margin: 12px 16px 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--ion-color-light, #f4f5f8);
+  color: var(--ion-text-color, #222);
+
+  ion-icon { font-size: 26px; flex: 0 0 auto; color: var(--ion-color-primary, #A2AADB); }
+
+  .push-banner-text {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 13px;
+    line-height: 1.3;
+    strong { font-size: 14px; }
+    span { opacity: 0.8; }
+  }
+
+  ion-button { flex: 0 0 auto; }
 }

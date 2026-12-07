@@ -1,57 +1,52 @@
-<ion-header class="ion-no-border" mode="ios">
-  <ion-toolbar class="wrapper">
-    <ion-item lines="none">
-    <!-- <ion-buttons slot="start">
-        <ion-back-button defaultHref="/" text=""></ion-back-button>
-      </ion-buttons> -->
-      <ion-label>
-        <p>Favoritas</p>
-      </ion-label>
-    </ion-item>
-    <ion-searchbar [value]="searchBar()" (input)="searchBar.set($any($event.target).value)" (ionClear)="searchBar.set('')" class="custom-searchbar" debounce="800" inputmode="search" mode="ios" placeholder="Buscar receta"></ion-searchbar>
+<ion-header class="ion-no-border app-header" mode="ios">
+  <ion-toolbar>
+    <div class="app-page-head">
+      <div>
+        <h1 class="app-page-title">Favoritas</h1>
+        <p class="app-page-sub">Tus recetas guardadas</p>
+      </div>
+    </div>
+
+    <ion-searchbar [value]="searchBar()" (input)="searchBar.set($any($event.target).value)" (ionClear)="searchBar.set('')" class="app-searchbar" debounce="800" inputmode="search" mode="ios" placeholder="Buscar receta"></ion-searchbar>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="hide-scrollbar">
+<ion-content class="hide-scrollbar page-content">
   <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  <ion-row class="ion-margin">
-      <!-- RECIPE CARDS -->
-      @defer (when !loading()) {
-        @for (recipe of filteredRecipes(); track recipe.id) {
-          <ion-col sizeLg="3" sizeMd="4" sizeSm="6" sizeXl="3" sizeXs="6">
-            <app-recipe-card [recipe_id]="recipe.id" [title]="recipe.title" [rating]="recipe.averageScore" [cooking_time]="recipe.prep_time" [servings]="recipe.servings" [image_url]="recipe.image_path"></app-recipe-card>
-          </ion-col>
-        } @empty {
-          @if (recipes().length === 0) {
-            <div class="ion-text-center ion-padding">
-              <h4>Parece que la cocina está vacía 😔</h4>
-            </div>
-          }
-          @else {
-            <div class="ion-text-center ion-padding">
-              <h4>No encontramos coincidencias 🔍</h4>
-            </div>
-          }
+  <ion-row class="app-grid">
+    <!-- RECIPE CARDS -->
+    @defer (when !loading()) {
+      @for (recipe of filteredRecipes(); track recipe.id) {
+        <ion-col sizeLg="3" sizeMd="4" sizeSm="6" sizeXl="3" sizeXs="6">
+          <app-recipe-card [recipe_id]="recipe.id" [title]="recipe.title" [rating]="recipe.averageScore" [cooking_time]="recipe.prep_time" [servings]="recipe.servings" [image_url]="recipe.image_path"></app-recipe-card>
+        </ion-col>
+      } @empty {
+        @if (recipes().length === 0) {
+          <div class="app-empty">
+            <h4>Aún no tienes favoritas</h4>
+            <p>Toca el corazón de una receta para guardarla aquí.</p>
+          </div>
         }
-      } @placeholder {
-        @for (skeleton of skeletons; track $index) {
-          <ion-col sizeLg="3" sizeMd="4" sizeSm="6" sizeXl="3" sizeXs="6">
-            <ion-card>
-              <ion-thumbnail>
-                <ion-skeleton-text [animated]="true"></ion-skeleton-text>
-                <ion-item lines="none">
-                  <ion-label>
-                    <ion-skeleton-text [animated]="true" style="width: 80%;"></ion-skeleton-text>
-                    <ion-skeleton-text [animated]="true" style="width: 35%; margin-top: 0.5rem;"></ion-skeleton-text>
-                  </ion-label>
-                </ion-item>
-              </ion-thumbnail>
-            </ion-card>
-          </ion-col>
+        @else {
+          <div class="app-empty">
+            <h4>No encontramos coincidencias</h4>
+            <p>Prueba con otra búsqueda.</p>
+          </div>
         }
       }
-    </ion-row>
+    } @placeholder {
+      @for (skeleton of skeletons; track $index) {
+        <ion-col sizeLg="3" sizeMd="4" sizeSm="6" sizeXl="3" sizeXs="6">
+          <div class="skeleton-card">
+            <ion-skeleton-text [animated]="true" class="sk-img"></ion-skeleton-text>
+            <ion-skeleton-text [animated]="true" style="width: 75%; height: 0.9rem; margin: 12px 12px 6px;"></ion-skeleton-text>
+            <ion-skeleton-text [animated]="true" style="width: 40%; height: 0.75rem; margin: 0 12px 12px;"></ion-skeleton-text>
+          </div>
+        </ion-col>
+      }
+    }
+  </ion-row>
 </ion-content>

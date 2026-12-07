@@ -7,6 +7,9 @@ import { AlertController } from '@ionic/angular';
 import { Auth } from './core/services/auth';
 import { User } from './core/services/user';
 import { PushService } from './core/services/push';
+import { Theme } from './core/services/theme';
+import { addIcons } from 'ionicons';
+import { restaurantOutline, restaurant, mailOutline, lockClosedOutline, keyOutline, personAddOutline, moonOutline, chevronBackOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-root',
@@ -16,7 +19,10 @@ import { PushService } from './core/services/push';
 })
 export class AppComponent {
 
-  constructor(private authService: Auth, private userService: User,  private pushNotifications: PushService,private swUpdate: SwUpdate, private alertController: AlertController, private pushNotificationService: PushService) {
+  constructor(private authService: Auth, private userService: User,  private pushNotifications: PushService,private swUpdate: SwUpdate, private alertController: AlertController, private pushNotificationService: PushService, private theme: Theme) {
+    this.theme.init();
+    addIcons({ restaurantOutline, restaurant, mailOutline, lockClosedOutline, keyOutline, personAddOutline, moonOutline, chevronBackOutline });
+
     if (this.swUpdate.isEnabled) {
       this.swUpdate.versionUpdates.pipe(
         filter((event): event is VersionReadyEvent => event.type === 'VERSION_READY')
@@ -29,19 +35,20 @@ export class AppComponent {
   }
 
   ngOnInit() {
-    console.log(`HOLAAAA (●'◡'●) qué tanto miras aquí???`);
-    console.log(`DESARROLLADO POR ICELI 🩵`);
-    this.authService.getUserInfo().subscribe(user => {
-      if (user?.data?.id) {
-        this.pushNotifications.init(user.data.id.toString());
-      }
+    this.authService.getUserInfo().subscribe({
+      next: user => {
+        if (user?.data?.id) {
+          this.pushNotifications.init(user.data.id.toString());
+          this.userService.getNotifications();
+        }
+      },
+      error: () => {}
     });
-    this.userService.getNotifications();
   }
 
   async showUpdateAlert() {
     const alert = await this.alertController.create({
-      header: '✨ ¡Actualización disponible!',
+      header: '¡Actualización disponible!',
       message: 'Descubre funciones nuevas y mejoras que harán tu experiencia aún mejor.',
       backdropDismiss: false,
       buttons: [

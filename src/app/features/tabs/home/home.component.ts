@@ -10,6 +10,7 @@ import { take, timeout } from 'rxjs';
 import { currentUser, userInfoLoading } from 'src/app/core/stores/auth.store';
 import { Auth } from 'src/app/core/services/auth';
 import { allRecipes } from 'src/app/core/stores/recipes.store';
+import { usefavList } from 'src/app/core/stores/favoriteRecipes.store';
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
@@ -21,14 +22,10 @@ import { allRecipes } from 'src/app/core/stores/recipes.store';
     IonCol,
     IonRow,
     IonSearchbar,
-    IonItem,
     IonIcon,
-    IonText,
-    IonLabel,
     IonContent,
     IonToolbar,
     IonHeader,
-    IonCard,
     IonThumbnail,
     RecipeCardComponent, 
     RouterModule,
@@ -48,16 +45,28 @@ export class HomeComponent implements OnInit {
   userLoading = computed(() => userInfoLoading());
   public user = computed(() => currentUser());
 
+  filter = signal<'all' | 'top' | 'favs'>('all');
+  favs = usefavList();
+
   filteredRecipes = computed(() => {
-    const normalize = (str: string) => 
+    const normalize = (str: string) =>
       str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
     const text = normalize(this.searchBar().trim());
-    const allRecipes = this.recipes() as any[];
-    
-    if (!text) return allRecipes;
+    let list = [...(this.recipes() as any[])];
 
-    return allRecipes.filter(recipe => normalize(recipe.title).includes(text));
+    if (this.filter() === 'favs') {
+      const favIds = this.favs();
+      list = list.filter(recipe => favIds.includes(recipe.id));
+    } else if (this.filter() === 'top') {
+      list = list
+        .filter(recipe => recipe.averageScore > 0)
+        .sort((a, b) => b.averageScore - a.averageScore);
+    }
+
+    if (!text) return list;
+
+    return list.filter(recipe => normalize(recipe.title).includes(text));
   });
 
   title = computed(() => {
@@ -65,7 +74,8 @@ export class HomeComponent implements OnInit {
     const resultsCount = this.filteredRecipes().length;
 
     if (!text) {
-      return 'Todas las recetas';
+      const titles = { all: 'Todas las recetas', top: 'Mejor calificadas', favs: 'Tus favoritas' };
+      return titles[this.filter()];
     } else if (resultsCount === 0) {
       return 'No hay resultados';
     } else if (resultsCount === 1) {
@@ -109,20 +119,25 @@ export class HomeComponent implements OnInit {
   getRecipes() {
     this.recipeService.getAllRecipes().pipe(timeout(15000), take(1)).subscribe({
       next: (response) => {
-          if (response.result) {
-          const recipesWithScore = response.data.map((recipe: any) => ({
-            ...recipe,
-            averageScore: this.calculateTotalScore(recipe)
-          }));
+        // Sin recetas la API responde result:true con data:[]; si viniera result:false o data nula,
+        // también se deja la lista vacía. El loading se apaga siempre (si no, quedan los esqueletos).
+        const data = Array.isArray(response?.data) ? response.data : [];
+        const recipesWithScore = data.map((recipe: any) => ({
+          ...recipe,
+          averageScore: this.calculateTotalScore(recipe)
+        }));
 
-          allRecipes.set(recipesWithScore);
-          this.loading.set(false);
-
-          //console.log(this.recipes());
-        }
+        allRecipes.set(recipesWithScore);
+        this.loading.set(false);
       },
       error: (error) => {
-        console.log(error);
+        // Compatibilidad con una API antigua que respondía 404 + {result:false} cuando no había recetas.
+        // (Un 404 sin cuerpo viene del modo sin conexión: ahí se conserva lo que haya en pantalla.)
+        if (error?.status === 404 && error?.error?.result === false) {
+          allRecipes.set([]);
+        } else {
+          console.log(error);
+        }
         this.loading.set(false);
       }
     });
