@@ -1,3 +1,4 @@
+﻿import { BrandMarkComponent } from 'src/app/shared/components/brand-mark/brand-mark.component';
 import { Component, computed, OnInit, signal } from '@angular/core';
 import { IonHeader, IonToolbar, IonContent, IonIcon, IonSearchbar, IonThumbnail, IonAvatar, IonCol, IonRow, IonSkeletonText, IonRefresher, IonRefresherContent, RefresherCustomEvent } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
@@ -25,7 +26,7 @@ const SEARCH_DEBOUNCE_MS = 400;
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
   standalone: true,
-  imports: [
+  imports: [BrandMarkComponent, 
     CommonModule,
     IonCol,
     IonRow,

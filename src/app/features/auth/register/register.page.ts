@@ -1,7 +1,8 @@
+﻿import { BrandMarkComponent } from 'src/app/shared/components/brand-mark/brand-mark.component';
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
-import { IonContent, IonHeader, IonToolbar, IonButtons, IonBackButton, IonButton, IonIcon, IonInput, IonInputPasswordToggle, IonSelect, IonSelectOption, AlertController } from '@ionic/angular/standalone';
+import { IonContent, IonHeader, IonToolbar, IonButtons, IonBackButton, IonButton, IonInput, IonInputPasswordToggle, IonSelect, IonSelectOption, AlertController } from '@ionic/angular/standalone';
 import { Router, RouterModule } from '@angular/router';
 import { Auth } from 'src/app/core/services/auth';
 import { ErrorMessagesComponent } from "src/app/shared/components/error-messages/error-messages.component";
@@ -13,7 +14,7 @@ import { HttpErrorResponse } from '@angular/common/http';
   templateUrl: './register.page.html',
   styleUrls: ['./register.page.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, ErrorMessagesComponent, IonContent, IonHeader, IonToolbar, IonButtons, IonBackButton, IonButton, IonIcon, IonInput, IonInputPasswordToggle, IonSelect, IonSelectOption]
+  imports: [BrandMarkComponent, CommonModule, FormsModule, ReactiveFormsModule, RouterModule, ErrorMessagesComponent, IonContent, IonHeader, IonToolbar, IonButtons, IonBackButton, IonButton, IonInput, IonInputPasswordToggle, IonSelect, IonSelectOption]
 })
 export class RegisterPage implements OnInit {
   registerForm: FormGroup;

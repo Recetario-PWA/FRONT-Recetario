@@ -12,6 +12,9 @@ ion-header {
   }
 }
 
+/* Con la marca del negocio arriba, el saludo necesita menos margen */
+app-brand-mark + .greeting-row { margin-top: 16px; }
+
 .greeting-row {
   display: flex;
   align-items: center;

@@ -1,7 +1,8 @@
+﻿import { BrandMarkComponent } from 'src/app/shared/components/brand-mark/brand-mark.component';
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { IonContent, IonHeader, IonToolbar, IonButtons, IonBackButton, IonButton, IonIcon, IonInputOtp, NavController, AlertController } from '@ionic/angular/standalone';
+import { IonContent, IonHeader, IonToolbar, IonButtons, IonBackButton, IonButton, IonInputOtp, NavController, AlertController } from '@ionic/angular/standalone';
 import { Router, RouterModule } from '@angular/router';
 import { ErrorMessagesComponent } from "src/app/shared/components/error-messages/error-messages.component";
 import { Auth } from 'src/app/core/services/auth';
@@ -16,7 +17,7 @@ import { PushService } from 'src/app/core/services/push';
   templateUrl: './code.page.html',
   styleUrls: ['./code.page.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, ErrorMessagesComponent, IonContent, IonHeader, IonToolbar, IonButtons, IonBackButton, IonButton, IonIcon, IonInputOtp]
+  imports: [BrandMarkComponent, CommonModule, FormsModule, ReactiveFormsModule, RouterModule, ErrorMessagesComponent, IonContent, IonHeader, IonToolbar, IonButtons, IonBackButton, IonButton, IonInputOtp]
 })
 export class CodePage implements OnInit {
   email!: any;

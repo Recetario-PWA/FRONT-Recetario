@@ -1,0 +1,68 @@
+:host {
+  display: contents;
+}
+
+/* Pantallas de acceso */
+.brand-logo-hero {
+  width: 84px;
+  height: 84px;
+  margin-bottom: 14px;
+  object-fit: contain;
+  border-radius: 22px;
+  background: var(--app-surface);
+  padding: 6px;
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--ion-color-primary) 30%, transparent);
+}
+
+.brand-name-chip {
+  margin-bottom: 10px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ion-color-primary-shade, var(--ion-color-primary));
+  background: color-mix(in srgb, var(--ion-color-primary) 16%, transparent);
+}
+
+/* Encabezado de Inicio */
+.brand-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: calc(var(--ion-safe-area-top, 0px) + 14px);
+  min-width: 0;
+}
+
+.brand-logo-bar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.brand-initial {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 800;
+  background: var(--ion-color-primary);
+  color: var(--app-on-primary);
+}
+
+.brand-name-bar {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--app-text);
+}

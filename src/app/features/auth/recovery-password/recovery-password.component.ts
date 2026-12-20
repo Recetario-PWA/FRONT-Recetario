@@ -1,7 +1,8 @@
+﻿import { BrandMarkComponent } from 'src/app/shared/components/brand-mark/brand-mark.component';
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { IonContent, IonHeader, IonToolbar, IonButtons, IonBackButton, IonButton, IonIcon, IonInput, IonInputPasswordToggle, AlertController } from '@ionic/angular/standalone';
+import { IonContent, IonHeader, IonToolbar, IonButtons, IonBackButton, IonButton, IonInput, IonInputPasswordToggle, AlertController } from '@ionic/angular/standalone';
 import { Router, RouterModule } from '@angular/router';
 import { Auth } from 'src/app/core/services/auth';
 import { ErrorMessagesComponent } from "src/app/shared/components/error-messages/error-messages.component";
@@ -14,7 +15,7 @@ import { codeType } from 'src/app/core/stores/auth.store';
   templateUrl: './recovery-password.component.html',
   styleUrls: ['./recovery-password.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, ErrorMessagesComponent, IonContent, IonHeader, IonToolbar, IonButtons, IonBackButton, IonButton, IonIcon, IonInput, IonInputPasswordToggle]
+  imports: [BrandMarkComponent, CommonModule, FormsModule, ReactiveFormsModule, RouterModule, ErrorMessagesComponent, IonContent, IonHeader, IonToolbar, IonButtons, IonBackButton, IonButton, IonInput, IonInputPasswordToggle]
 
 })
 export class RecoveryPasswordComponent  implements OnInit {
