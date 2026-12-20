@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300..800&display=swap");
+﻿@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300..800&display=swap");
 
 :root {
   --app-font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -176,7 +176,7 @@ ion-back-button.soft-back::part(icon) {
     border-radius: 20px;
     background: var(--ion-color-primary);
     color: var(--app-on-primary);
-    box-shadow: 0 10px 24px rgba(137, 138, 196, 0.45);
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--ion-color-primary) 45%, transparent);
 
     ion-icon {
       font-size: 1.9rem;
@@ -329,7 +329,7 @@ ion-button.app-btn {
   --background: var(--ion-color-primary);
   --color: var(--app-on-primary);
   --border-radius: 16px;
-  --box-shadow: 0 6px 16px rgba(137, 138, 196, 0.4);
+  --box-shadow: 0 6px 16px color-mix(in srgb, var(--ion-color-primary) 40%, transparent);
   margin: 20px 0 0;
   min-height: 54px;
   font-size: 1rem;
@@ -557,7 +557,7 @@ ion-list.app-list {
     --color: var(--app-text);
 
     &.unread {
-      --background: rgba(162, 170, 219, 0.16);
+      --background: color-mix(in srgb, var(--ion-color-primary) 16%, transparent);
     }
   }
 
