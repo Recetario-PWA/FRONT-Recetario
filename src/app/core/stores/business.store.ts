@@ -2,6 +2,9 @@ import { computed, signal } from '@angular/core';
 
 export interface BusinessSettings {
   business_name: string;
+  primary_color: string | null;
+  logo_url: string | null;
+  favicon_url: string | null;
   whatsapp_number: string | null;
   ordering_enabled: boolean;
   pickup_enabled: boolean;
