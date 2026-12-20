@@ -94,9 +94,9 @@
       @if (canOrder() && recipe.available) {
         <div class="order-bar">
           <div class="stepper">
-            <button type="button" (click)="changeQty(-1)" [disabled]="qty() <= 1" aria-label="Menos">−</button>
+            <button type="button" (click)="changeQty(-1)" [disabled]="qty() <= 1" aria-label="Menos"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
             <span>{{ qty() }}</span>
-            <button type="button" (click)="changeQty(1)" [disabled]="qty() >= MAX_QUANTITY" aria-label="Más">+</button>
+            <button type="button" (click)="changeQty(1)" [disabled]="qty() >= MAX_QUANTITY" aria-label="Más"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
           </div>
           <button type="button" class="add-btn" (click)="addToOrder()">
             Agregar · {{ recipe.price * qty() | currency:'MXN':'symbol-narrow':'1.0-2' }}

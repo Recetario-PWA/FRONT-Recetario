@@ -44,9 +44,9 @@
 
           <div class="cart-item-bottom">
             <div class="stepper">
-              <button type="button" (click)="changeQuantity(item.id, -1, item.quantity)" aria-label="Menos">−</button>
+              <button type="button" (click)="changeQuantity(item.id, -1, item.quantity)" aria-label="Menos"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
               <span>{{ item.quantity }}</span>
-              <button type="button" (click)="changeQuantity(item.id, 1, item.quantity)" [disabled]="item.quantity >= MAX_QUANTITY" aria-label="Más">+</button>
+              <button type="button" (click)="changeQuantity(item.id, 1, item.quantity)" [disabled]="item.quantity >= MAX_QUANTITY" aria-label="Más"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
             </div>
             <strong>{{ formatMoney(item.price * item.quantity) }}</strong>
           </div>

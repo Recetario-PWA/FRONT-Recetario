@@ -343,7 +343,10 @@ ion-content.detail-content {
       flex: none;
       display: grid;
       place-items: center;
+      box-sizing: border-box;
+      margin: 0;
       padding: 0;
+      line-height: 0;
       width: 34px;
       height: 34px;
       border: 0;
@@ -362,7 +365,11 @@ ion-content.detail-content {
 
     span {
       flex: none;
+      display: grid;
+      place-items: center;
+      height: 34px;
       min-width: 28px;
+      line-height: 1;
       text-align: center;
       font-weight: 600;
       color: var(--principal-text);
@@ -587,3 +594,9 @@ ion-thumbnail {
 }
 
 
+
+.order-bar .stepper button svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}

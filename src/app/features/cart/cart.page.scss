@@ -100,7 +100,10 @@ ion-header.app-header ion-toolbar {
     flex: none;
     display: grid;
     place-items: center;
+    box-sizing: border-box;
+    margin: 0;
     padding: 0;
+    line-height: 0;
     width: 30px;
     height: 30px;
     border: 0;
@@ -119,7 +122,11 @@ ion-header.app-header ion-toolbar {
 
   span {
     flex: none;
+    display: grid;
+    place-items: center;
+    height: 30px;
     min-width: 26px;
+    line-height: 1;
     text-align: center;
     font-weight: 600;
     color: var(--principal-text);
@@ -281,4 +288,10 @@ ion-header.app-header ion-toolbar {
   text-align: center;
   font-size: 0.82rem;
   color: var(--secondary-text, var(--ion-color-medium));
+}
+
+.stepper button svg {
+  display: block;
+  width: 16px;
+  height: 16px;
 }
