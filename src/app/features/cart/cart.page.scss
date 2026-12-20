@@ -88,6 +88,7 @@ ion-header.app-header ion-toolbar {
 }
 
 .stepper {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -96,6 +97,10 @@ ion-header.app-header ion-toolbar {
   background: var(--ion-color-light);
 
   button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    padding: 0;
     width: 30px;
     height: 30px;
     border: 0;
@@ -113,6 +118,7 @@ ion-header.app-header ion-toolbar {
   }
 
   span {
+    flex: none;
     min-width: 26px;
     text-align: center;
     font-weight: 600;

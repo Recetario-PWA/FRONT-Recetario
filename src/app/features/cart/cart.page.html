@@ -67,11 +67,13 @@
         }
       </div>
 
-      <div class="app-field">
-        <label>Tu nombre</label>
-        <input type="text" maxlength="60" placeholder="¿A nombre de quién?" autocomplete="name"
-               [ngModel]="customerName()" (ngModelChange)="customerName.set($event)">
-      </div>
+      @if (!loggedIn()) {
+        <div class="app-field">
+          <label>Tu nombre</label>
+          <input type="text" maxlength="60" placeholder="¿A nombre de quién?" autocomplete="name"
+                 [ngModel]="customerName()" (ngModelChange)="customerName.set($event)">
+        </div>
+      }
 
       @if (type() === 'delivery') {
         <div class="app-field">
@@ -83,11 +85,10 @@
 
       @if (type() === 'dine_in') {
         <div class="app-field">
-          <label>Número de mesa</label>
-          <input type="number" inputmode="numeric" min="1" placeholder="Ej. 5"
-                 [ngModel]="tableInput()" (ngModelChange)="tableInput.set($event)">
-          @if (tableInput() && !tableValid()) {
-            <small class="field-error">Ingresa un número de mesa válido{{ settings()?.tables_count ? ' (1 a ' + settings()?.tables_count + ')' : '' }}.</small>
+          <label>Mesa</label>
+          <strong>Mesa {{ tableInput() }}</strong>
+          @if (!tableValid()) {
+            <small class="field-error">Esta mesa no existe. Escanea de nuevo el código QR de tu mesa.</small>
           }
         </div>
       }
@@ -132,10 +133,18 @@
       <div class="row total"><span>Total</span><span>{{ formatMoney(total()) }}</span></div>
     </section>
 
-    <ion-button expand="block" class="app-btn whatsapp-btn" [disabled]="!canSend() || sending()" (click)="sendWhatsApp()">
-      <ion-icon name="logo-whatsapp" slot="start"></ion-icon>
-      {{ sending() ? 'Registrando…' : 'Enviar pedido por WhatsApp' }}
+    <ion-button expand="block" class="app-btn whatsapp-btn" [disabled]="!canSend() || sending()" (click)="sendOrder()">
+      @if (viaWhatsApp()) {
+        <ion-icon name="logo-whatsapp" slot="start"></ion-icon>
+      } @else {
+        <ion-icon name="checkmark-circle-outline" slot="start"></ion-icon>
+      }
+      {{ sending() ? 'Enviando…' : (viaWhatsApp() ? 'Enviar pedido por WhatsApp' : 'Enviar pedido') }}
     </ion-button>
-    <p class="cart-hint">Se abrirá WhatsApp con tu pedido ya escrito. Solo tienes que enviarlo; el negocio te confirmará.</p>
+    @if (viaWhatsApp()) {
+      <p class="cart-hint">Tu pedido le llega al negocio y se abrirá WhatsApp con el mensaje ya escrito. Solo tienes que enviarlo; así te confirmarán por ahí.</p>
+    } @else {
+      <p class="cart-hint">El negocio recibe tu pedido al instante y te lo confirmará.</p>
+    }
   }
 </ion-content>

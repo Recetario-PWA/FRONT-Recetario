@@ -8,6 +8,12 @@
     </button>
   }
 
+  @if (showTrackBar()) {
+    <button type="button" class="cart-bar" (click)="goToTrack()">
+      <span class="cart-bar-label">Seguir mi pedido</span>
+    </button>
+  }
+
   <ion-tab-bar slot="bottom" class="ion-no-border">
     <ion-tab-button tab="home">
       <ion-icon [name]="isTabActive('home') ? 'home' : 'home-outline'"></ion-icon>

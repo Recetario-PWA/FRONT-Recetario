@@ -1,16 +1,18 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, OnInit, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonToolbar, AlertController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { trashOutline, logoWhatsapp, pricetagOutline, closeCircle } from 'ionicons/icons';
+import { trashOutline, logoWhatsapp, pricetagOutline, closeCircle, checkmarkCircleOutline } from 'ionicons/icons';
 import { take, timeout } from 'rxjs';
 import { Orders } from 'src/app/core/services/orders';
 import { Recipe } from 'src/app/core/services/recipes/recipe';
 import { pendingCoupon } from 'src/app/core/stores/coupon.store';
 import { businessSettings, orderingAvailable } from 'src/app/core/stores/business.store';
 import { MAX_QUANTITY, cartItems, cartSubtotal, clearCart, refreshCartItem, removeFromCart, setCartNote, setCartQuantity, tableNumber } from 'src/app/core/stores/cart.store';
+import { currentUser } from 'src/app/core/stores/auth.store';
+import { addTrackedToken } from 'src/app/core/stores/tracking.store';
 import { OrderType, buildOrderMessage, buildWhatsAppUrl, formatMoney } from 'src/app/core/utils/whatsapp';
 
 const TYPE_LABELS: Record<OrderType, string> = {
@@ -38,6 +40,11 @@ export class CartPage implements OnInit {
   // Platillos del carrito que ya no están disponibles en el menú
   unavailableIds = signal<Set<number>>(new Set());
 
+  // Con sesión iniciada el pedido sale a nombre de la cuenta; solo los invitados escriben su nombre
+  loggedIn = computed(() => !!currentUser());
+  // Quien no tiene cuenta no puede ver el estado de su pedido en la app: se le abre WhatsApp para hablar con el negocio
+  viaWhatsApp = computed(() => !this.loggedIn() && !!this.settings()?.whatsapp_number);
+  tableFromQr = computed(() => (tableNumber() ?? 0) > 0);
   customerName = signal('');
   address = signal('');
   tableInput = signal(tableNumber() ? String(tableNumber()) : '');
@@ -50,7 +57,8 @@ export class CartPage implements OnInit {
     const types: { value: OrderType; label: string }[] = [];
     if (s?.pickup_enabled) types.push({ value: 'pickup', label: TYPE_LABELS.pickup });
     if (s?.delivery_enabled) types.push({ value: 'delivery', label: TYPE_LABELS.delivery });
-    if (s?.dine_in_enabled) types.push({ value: 'dine_in', label: TYPE_LABELS.dine_in });
+    // «En mesa» solo existe si el cliente entró escaneando el QR de una mesa
+    if (s?.dine_in_enabled && tableNumber()) types.push({ value: 'dine_in', label: TYPE_LABELS.dine_in });
     return types;
   });
 
@@ -84,7 +92,7 @@ export class CartPage implements OnInit {
   canSend = computed(() => {
     if (!this.orderingAvailable() || this.items().length === 0) return false;
     if (this.unavailableIds().size > 0) return false;
-    if (this.customerName().trim().length < 2) return false;
+    if (!this.loggedIn() && this.customerName().trim().length < 2) return false;
 
     switch (this.type()) {
       case 'delivery': return this.address().trim().length >= 5;
@@ -94,8 +102,8 @@ export class CartPage implements OnInit {
     }
   });
 
-  constructor(private recipeService: Recipe, private orders: Orders, private alertCtrl: AlertController) {
-    addIcons({ trashOutline, logoWhatsapp, pricetagOutline, closeCircle });
+  constructor(private recipeService: Recipe, private orders: Orders, private alertCtrl: AlertController, private router: Router) {
+    addIcons({ trashOutline, logoWhatsapp, pricetagOutline, closeCircle, checkmarkCircleOutline });
 
     // Si cambia el subtotal, el descuento se recalcula con la API
     effect(() => {
@@ -210,49 +218,67 @@ export class CartPage implements OnInit {
     await alert.present();
   }
 
-  // Primero se guarda el pedido en la API (número, precios y descuento reales) y luego se abre WhatsApp
-  sendWhatsApp() {
-    const s = this.settings();
+  // Se guarda el pedido en la API (número, precios y descuento reales); al negocio le aparece en su panel
+  async sendOrder() {
     const type = this.type();
-    if (!this.canSend() || this.sending() || !s?.whatsapp_number || !type) return;
+    if (!this.canSend() || this.sending() || !type) return;
 
     this.sending.set(true);
-    const phone = s.whatsapp_number;
 
     this.orders.createOrder({
       items: this.items().map(i => ({ recipe_id: i.id, quantity: i.quantity, note: i.note })),
       type,
-      customer_name: this.customerName().trim(),
+      customer_name: this.loggedIn() ? undefined : this.customerName().trim(),
       address: type === 'delivery' ? this.address().trim() : undefined,
       table: type === 'dine_in' ? Number(this.tableInput()) : null,
       notes: this.notes().trim() || undefined,
       coupon_code: this.coupon()?.code ?? null,
     }).pipe(take(1)).subscribe({
-      next: (response) => {
+      next: async (response) => {
         this.sending.set(false);
         const order = response.data;
+        const s = this.settings();
+        if (!this.loggedIn() && order.tracking_token) addTrackedToken(order.tracking_token);
 
-        const message = buildOrderMessage({
-          businessName: s.business_name,
-          items: this.items(),
-          type,
-          customerName: this.customerName(),
-          address: this.address(),
-          table: Number(this.tableInput()) || null,
-          notes: this.notes(),
-          deliveryFee: Number(order.delivery_fee),
-          discount: Number(order.discount),
-          couponCode: order.coupon_code,
-          orderNumber: order.number,
-        });
+        // Invitado: además de quedar registrado, se abre WhatsApp con el pedido ya escrito
+        if (this.viaWhatsApp() && s?.whatsapp_number) {
+          const message = buildOrderMessage({
+            businessName: s.business_name,
+            items: this.items(),
+            type,
+            customerName: this.customerName(),
+            address: this.address(),
+            table: Number(this.tableInput()) || null,
+            notes: this.notes(),
+            deliveryFee: Number(order.delivery_fee),
+            discount: Number(order.discount),
+            couponCode: order.coupon_code,
+            orderNumber: order.number,
+          });
+          const url = buildWhatsAppUrl(s.whatsapp_number, message);
+          clearCart();
+          this.removeCoupon();
+          // Si el navegador bloquea la ventana nueva (pasa tras una petición), se navega en la misma
+          if (window.open(url, '_blank', 'noopener')) {
+            this.router.navigateByUrl('/track');
+          } else {
+            window.location.href = url;
+          }
+          return;
+        }
 
-        const url = buildWhatsAppUrl(phone, message);
         clearCart();
         this.removeCoupon();
-        // Si el navegador bloquea la ventana nueva (pasa tras una petición), se navega en la misma
-        if (!window.open(url, '_blank', 'noopener')) {
-          window.location.href = url;
-        }
+
+        const alert = await this.alertCtrl.create({
+          header: '¡Pedido enviado!',
+          message: this.loggedIn()
+            ? `Tu pedido ${order.number} ya le llegó al negocio. Te lo confirmarán en breve.`
+            : `Tu pedido ${order.number} ya le llegó al negocio. Aquí podrás ver cuándo lo confirmen.`,
+          buttons: ['Listo'],
+        });
+        await alert.present();
+        this.router.navigateByUrl(this.loggedIn() ? '/tabs/home' : '/track');
       },
       error: (error) => {
         this.sending.set(false);

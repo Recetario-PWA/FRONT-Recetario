@@ -69,6 +69,10 @@ export const routes: Routes = [
     ]
   },
   {
+    path: 'track',
+    loadComponent: () => import('./features/track/track.page').then( m => m.TrackPage)
+  },
+  {
     path: 'dashboard',
     canActivate: [tokenGuard],
     children: [

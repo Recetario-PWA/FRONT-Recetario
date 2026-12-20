@@ -43,7 +43,7 @@ export interface SavedOrder {
 export interface OrderPayload {
   items: { recipe_id: number; quantity: number; note: string }[];
   type: OrderType;
-  customer_name: string;
+  customer_name?: string;
   address?: string;
   table?: number | null;
   notes?: string;
@@ -59,6 +59,11 @@ export class Orders {
   // Registra el pedido; los precios y el descuento los calcula la API
   createOrder(payload: OrderPayload) {
     return this.http.post<any>(`${environment.apiUrlBase}orders`, payload);
+  }
+
+  // Estado de los pedidos hechos sin cuenta, con los códigos guardados en este dispositivo
+  trackOrders(tokens: string[]) {
+    return this.http.post<any>(`orders/track`, { tokens });
   }
 
   myOrders() {

@@ -5,6 +5,7 @@ import { addIcons } from 'ionicons';
 import { currentUser } from 'src/app/core/stores/auth.store';
 import { orderingAvailable } from 'src/app/core/stores/business.store';
 import { cartCount, cartSubtotal } from 'src/app/core/stores/cart.store';
+import { trackedTokens } from 'src/app/core/stores/tracking.store';
 import { formatMoney } from 'src/app/core/utils/whatsapp';
 import { homeOutline, heartOutline, personOutline, home, heart, person, restaurantOutline, restaurant } from 'ionicons/icons';
 
@@ -22,6 +23,12 @@ export class TabsComponent {
   cartSubtotal = cartSubtotal;
   formatMoney = formatMoney;
   showCartBar = computed(() => orderingAvailable() && cartCount() > 0);
+
+  showTrackBar = computed(() => !this.showCartBar() && trackedTokens().length > 0);
+
+  goToTrack() {
+    this.router.navigateByUrl('/track');
+  }
 
   goToCart() {
     this.router.navigateByUrl('/cart');

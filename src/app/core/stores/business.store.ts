@@ -17,8 +17,8 @@ export interface BusinessSettings {
 // Configuración del negocio que viene de la API (null = aún no cargada o sin conexión)
 export const businessSettings = signal<BusinessSettings | null>(null);
 
-// Se puede pedir solo si el negocio lo activó, tiene número de WhatsApp y ofrece algún tipo de pedido
+// Se puede pedir solo si el negocio lo activó y ofrece algún tipo de pedido
 export const orderingAvailable = computed(() => {
   const s = businessSettings();
-  return !!s && s.ordering_enabled && !!s.whatsapp_number && (s.pickup_enabled || s.delivery_enabled || s.dine_in_enabled);
+  return !!s && s.ordering_enabled && (s.pickup_enabled || s.delivery_enabled || s.dine_in_enabled);
 });
